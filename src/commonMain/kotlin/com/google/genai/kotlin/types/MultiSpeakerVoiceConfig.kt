@@ -25,8 +25,8 @@ import kotlinx.serialization.Serializable
 data class MultiSpeakerVoiceConfig(
 
   /**
-   * Required. A list of configurations for the voices of the speakers. Exactly two speaker voice
-   * configurations must be provided.
+   * Required. A list of configurations for the voices of the speakers. Between two and ten speaker
+   * voice configurations must be provided.
    */
   val speakerVoiceConfigs: List<SpeakerVoiceConfig>? = null
 )

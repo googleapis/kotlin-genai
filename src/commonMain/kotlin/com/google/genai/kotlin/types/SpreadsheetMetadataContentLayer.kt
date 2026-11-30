@@ -21,7 +21,7 @@ package com.google.genai.kotlin.types
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
-/** Content layers to extract from a spreadsheet. */
+/** SpreadsheetMetadataContentLayer */
 @Serializable
 @JvmInline
 value class SpreadsheetMetadataContentLayer(val value: String) {

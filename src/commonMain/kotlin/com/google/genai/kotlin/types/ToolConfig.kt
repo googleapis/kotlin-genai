@@ -33,7 +33,6 @@ data class ToolConfig(
   /**
    * Optional. If true, the API response will include the server-side tool calls and responses
    * within the `Content` message. This allows clients to observe the server's tool interactions.
-   * This field is not supported in Vertex AI.
    */
   val includeServerSideToolInvocations: Boolean? = null,
 )

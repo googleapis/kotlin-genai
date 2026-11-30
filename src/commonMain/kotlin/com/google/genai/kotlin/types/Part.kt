@@ -83,14 +83,15 @@ data class Part(
   val videoMetadata: VideoMetadata? = null,
 
   /**
-   * Server-side tool call. This field is populated when the model predicts a tool invocation that
-   * should be executed on the server. The client is expected to echo this message back to the API.
+   * Optional. Server-side tool call. This field is populated when the model predicts a tool
+   * invocation that should be executed on the server. The client is expected to echo this message
+   * back to the API.
    */
   val toolCall: ToolCall? = null,
 
   /**
-   * The output from a server-side ToolCall execution. This field is populated by the client with
-   * the results of executing the corresponding ToolCall.
+   * Optional. The output from a server-side `ToolCall` execution. This field is populated by the
+   * client with the results of executing the corresponding `ToolCall`.
    */
   val toolResponse: ToolResponse? = null,
 

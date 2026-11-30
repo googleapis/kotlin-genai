@@ -30,9 +30,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AudioMetadata(
 
-  /** The start offset of the audio, relative to the start of the audio stream. */
+  /** Optional. The start offset of the audio, relative to the start of the audio stream. */
   @Serializable(with = DurationStringSerializer::class) val startOffset: Duration? = null,
 
-  /** The end offset of the audio, relative to the start of the audio stream. */
+  /** Optional. The end offset of the audio, relative to the start of the audio stream. */
   @Serializable(with = DurationStringSerializer::class) val endOffset: Duration? = null,
 )

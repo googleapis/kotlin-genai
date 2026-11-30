@@ -21,7 +21,7 @@ package com.google.genai.kotlin.types
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
-/** Content layers to extract from a document. */
+/** DocumentMetadataContentLayer */
 @Serializable
 @JvmInline
 value class DocumentMetadataContentLayer(val value: String) {

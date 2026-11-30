@@ -1086,138 +1086,6 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
     return toObject
   }
 
-  internal fun functionResponsePartToVertex(
-    fromObject: Map<String, Any?>?,
-    parentObject: MutableMap<String, Any?>?,
-    rootObject: Map<String, Any?>?,
-  ): MutableMap<String, Any?> {
-
-    val toObject = mutableMapOf<String, Any?>()
-    Common.getValueByPath(fromObject, arrayOf("inlineData"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("inlineData"),
-        Common.getValueByPath(fromObject, arrayOf("inlineData")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("fileData"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("fileData"),
-        Common.getValueByPath(fromObject, arrayOf("fileData")),
-      )
-    }
-
-    if (!Common.isZero(Common.getValueByPath(fromObject, arrayOf("mediaProcessing")))) {
-      throw IllegalArgumentException(
-        "mediaProcessing parameter is not supported in Gemini Enterprise Agent Platform."
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("mediaResolution"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("mediaResolution"),
-        Common.getValueByPath(fromObject, arrayOf("mediaResolution")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("videoMetadata"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("videoMetadata"),
-        Common.getValueByPath(fromObject, arrayOf("videoMetadata")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("documentMetadata"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("documentMetadata"),
-        Common.getValueByPath(fromObject, arrayOf("documentMetadata")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("spreadsheetMetadata"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("spreadsheetMetadata"),
-        Common.getValueByPath(fromObject, arrayOf("spreadsheetMetadata")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("audioMetadata"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("audioMetadata"),
-        Common.getValueByPath(fromObject, arrayOf("audioMetadata")),
-      )
-    }
-
-    return toObject
-  }
-
-  internal fun functionResponseToVertex(
-    fromObject: Map<String, Any?>?,
-    parentObject: MutableMap<String, Any?>?,
-    rootObject: Map<String, Any?>?,
-  ): MutableMap<String, Any?> {
-
-    val toObject = mutableMapOf<String, Any?>()
-    if (!Common.isZero(Common.getValueByPath(fromObject, arrayOf("willContinue")))) {
-      throw IllegalArgumentException(
-        "willContinue parameter is not supported in Gemini Enterprise Agent Platform."
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("scheduling"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("scheduling"),
-        Common.getValueByPath(fromObject, arrayOf("scheduling")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("parts"))?.let { node ->
-      val keyArray = node as? List<*> ?: emptyList<Any?>()
-      val result = mutableListOf<Any?>()
-
-      for (item in keyArray) {
-        if (item is Map<*, *>) {
-          result.add(functionResponsePartToVertex(item as Map<String, Any?>, toObject, rootObject))
-        }
-      }
-      Common.setValueByPath(toObject, arrayOf("parts"), result)
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("id"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("id"),
-        Common.getValueByPath(fromObject, arrayOf("id")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("name"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("name"),
-        Common.getValueByPath(fromObject, arrayOf("name")),
-      )
-    }
-
-    Common.getValueByPath(fromObject, arrayOf("response"))?.let { node ->
-      Common.setValueByPath(
-        toObject,
-        arrayOf("response"),
-        Common.getValueByPath(fromObject, arrayOf("response")),
-      )
-    }
-
-    return toObject
-  }
-
   internal fun generationConfigFromVertex(
     fromObject: Map<String, Any?>?,
     parentObject: MutableMap<String, Any?>?,
@@ -1629,11 +1497,7 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
       Common.setValueByPath(
         toObject,
         arrayOf("functionResponse"),
-        functionResponseToVertex(
-          Common.getValueByPath(fromObject, arrayOf("functionResponse")) as Map<String, Any?>,
-          toObject,
-          rootObject,
-        ),
+        Common.getValueByPath(fromObject, arrayOf("functionResponse")),
       )
     }
 
@@ -1677,15 +1541,27 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
       )
     }
 
-    if (!Common.isZero(Common.getValueByPath(fromObject, arrayOf("toolCall")))) {
-      throw IllegalArgumentException(
-        "toolCall parameter is not supported in Gemini Enterprise Agent Platform."
+    Common.getValueByPath(fromObject, arrayOf("toolCall"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("toolCall"),
+        toolCallToVertex(
+          Common.getValueByPath(fromObject, arrayOf("toolCall")) as Map<String, Any?>,
+          toObject,
+          rootObject,
+        ),
       )
     }
 
-    if (!Common.isZero(Common.getValueByPath(fromObject, arrayOf("toolResponse")))) {
-      throw IllegalArgumentException(
-        "toolResponse parameter is not supported in Gemini Enterprise Agent Platform."
+    Common.getValueByPath(fromObject, arrayOf("toolResponse"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("toolResponse"),
+        toolResponseToVertex(
+          Common.getValueByPath(fromObject, arrayOf("toolResponse")) as Map<String, Any?>,
+          toObject,
+          rootObject,
+        ),
       )
     }
 
@@ -1795,6 +1671,82 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
         }
       }
       Common.setValueByPath(toObject, arrayOf("tools"), result)
+    }
+
+    return toObject
+  }
+
+  internal fun toolCallToVertex(
+    fromObject: Map<String, Any?>?,
+    parentObject: MutableMap<String, Any?>?,
+    rootObject: Map<String, Any?>?,
+  ): MutableMap<String, Any?> {
+
+    val toObject = mutableMapOf<String, Any?>()
+    Common.getValueByPath(fromObject, arrayOf("id"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("id"),
+        Common.getValueByPath(fromObject, arrayOf("id")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("toolType"))?.let { node ->
+      toolTypeVertexEnumValidate(node)
+      Common.setValueByPath(
+        toObject,
+        arrayOf("toolType"),
+        Common.getValueByPath(fromObject, arrayOf("toolType")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("args"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("args"),
+        Common.getValueByPath(fromObject, arrayOf("args")),
+      )
+    }
+
+    if (!Common.isZero(Common.getValueByPath(fromObject, arrayOf("toolName")))) {
+      throw IllegalArgumentException(
+        "toolName parameter is not supported in Gemini Enterprise Agent Platform."
+      )
+    }
+
+    return toObject
+  }
+
+  internal fun toolResponseToVertex(
+    fromObject: Map<String, Any?>?,
+    parentObject: MutableMap<String, Any?>?,
+    rootObject: Map<String, Any?>?,
+  ): MutableMap<String, Any?> {
+
+    val toObject = mutableMapOf<String, Any?>()
+    Common.getValueByPath(fromObject, arrayOf("id"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("id"),
+        Common.getValueByPath(fromObject, arrayOf("id")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("toolType"))?.let { node ->
+      toolTypeVertexEnumValidate(node)
+      Common.setValueByPath(
+        toObject,
+        arrayOf("toolType"),
+        Common.getValueByPath(fromObject, arrayOf("toolType")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("response"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("response"),
+        Common.getValueByPath(fromObject, arrayOf("response")),
+      )
     }
 
     return toObject
@@ -2462,6 +2414,14 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("omniLoraTuningSpec"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("omniLoraTuningSpec"),
+        Common.getValueByPath(fromObject, arrayOf("omniLoraTuningSpec")),
+      )
+    }
+
     return toObject
   }
 
@@ -2639,6 +2599,15 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
     }
 
     return toObject
+  }
+
+  private fun toolTypeVertexEnumValidate(enumValue: Any) {
+    val invalidEnumValues = setOf("FILE_SEARCH")
+    if (enumValue.toString().replace("\"", "") in invalidEnumValues) {
+      throw IllegalArgumentException(
+        "$enumValue enum value is not supported in Gemini Enterprise Agent Platform."
+      )
+    }
   }
 
   internal suspend fun privateGet(name: String, config: GetTuningJobConfig? = null): TuningJob {

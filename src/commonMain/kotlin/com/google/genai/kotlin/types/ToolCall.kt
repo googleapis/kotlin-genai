@@ -22,24 +22,26 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 /**
- * A predicted server-side `ToolCall` returned from the model.
- *
- * This message contains information about a tool that the model wants to invoke. The client is NOT
- * expected to execute this `ToolCall`. Instead, the client should pass this `ToolCall` back to the
- * API in a subsequent turn within a `Content` message, along with the corresponding `ToolResponse`.
+ * A predicted server-side `ToolCall` returned from the model. This message contains information
+ * about a tool that the model wants to invoke. The client is NOT expected to execute this
+ * `ToolCall`. Instead, the client should pass this `ToolCall` back to the API in a subsequent turn
+ * within a `Content` message, along with the corresponding `ToolResponse`.
  */
 @Serializable
 data class ToolCall(
 
   /**
-   * Unique identifier of the tool call. The server returns the tool response with the matching
-   * `id`.
+   * Optional. Unique identifier of the tool call. The server returns the tool response with the
+   * matching `id`.
    */
   val id: String? = null,
 
-  /** The type of tool that was called. */
+  /** Optional. The type of tool that was called. */
   val toolType: ToolType? = null,
 
-  /** The tool call arguments. Example: {"arg1": "value1", "arg2": "value2"}. */
+  /** Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2" , ...} */
   val args: Map<String, JsonElement>? = null,
+
+  /** Optional. The name of the tool that was called. This field is not supported in Vertex AI. */
+  val toolName: String? = null,
 )

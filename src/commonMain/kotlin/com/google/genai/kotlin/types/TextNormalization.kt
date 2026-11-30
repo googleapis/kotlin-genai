@@ -21,7 +21,7 @@ package com.google.genai.kotlin.types
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
-/** Text normalization mode for speech synthesis. */
+/** Controls text normalization before speech synthesis. */
 @Serializable
 @JvmInline
 value class TextNormalization(val value: String) {
