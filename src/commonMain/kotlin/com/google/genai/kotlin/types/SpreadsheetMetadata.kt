@@ -31,14 +31,14 @@ import kotlinx.serialization.Serializable
 data class SpreadsheetMetadata(
 
   /**
-   * The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set, the full occupied
-   * area of the sheet is used.
+   * Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set, the full
+   * occupied area of the sheet is used.
    */
   val visibleCells: String? = null,
 
   /**
-   * The 1-indexed index of the sheet to extract, in workbook order. If not set, the first sheet is
-   * used.
+   * Optional. The 1-indexed index of the sheet to extract, in workbook order. If not set, all
+   * sheets are extracted.
    */
   val sheetIndex: Int? = null,
 

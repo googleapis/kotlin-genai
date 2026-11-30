@@ -29,10 +29,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DocumentMetadata(
 
-  /** 1-indexed inclusive start page. */
+  /** Optional. 1-indexed inclusive start page. */
   val startPage: Int? = null,
 
-  /** 1-indexed inclusive end page. */
+  /** Optional. 1-indexed inclusive end page. */
   val endPage: Int? = null,
 
   /**

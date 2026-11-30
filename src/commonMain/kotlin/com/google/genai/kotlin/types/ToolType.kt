@@ -21,7 +21,7 @@ package com.google.genai.kotlin.types
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
-/** The type of tool in the function call. */
+/** The type of tool that was called. */
 @Serializable
 @JvmInline
 value class ToolType(val value: String) {
@@ -44,10 +44,12 @@ value class ToolType(val value: String) {
     /** Google maps tool, maps to Tool.google_maps. */
     val GOOGLE_MAPS = ToolType("GOOGLE_MAPS")
 
-    /** File search tool, maps to Tool.file_search. */
+    /**
+     * File search tool, maps to Tool.file_search. This enum value is not supported in Vertex AI.
+     */
     val FILE_SEARCH = ToolType("FILE_SEARCH")
 
-    /** Media processing tool. */
+    /** Media Processing tool types (e.g. video, audio, etc.). */
     val MEDIA_PROCESSING = ToolType("MEDIA_PROCESSING")
   }
 }
