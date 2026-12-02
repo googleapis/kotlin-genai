@@ -36,7 +36,7 @@ import kotlinx.coroutines.runBlocking
  * An example of using the Google Gen AI Kotlin SDK to manage Tunings (Tuning Jobs, SFT, Preference
  * Tuning/DPO, Distillation, RLHF, and Reward Validation).
  *
- * Note: Tunings are only supported in Gemini Enterprise Agent Platform (Vertex AI).
+ * Note: Tunings are only supported in Gemini platform (Vertex AI).
  *
  * Usage:
  *

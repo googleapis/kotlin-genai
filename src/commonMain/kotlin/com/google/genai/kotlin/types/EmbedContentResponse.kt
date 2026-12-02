@@ -30,7 +30,7 @@ data class EmbedContentResponse(
   /** The embeddings for each request, in the same order as provided in the batch request. */
   val embeddings: List<ContentEmbedding>? = null,
 
-  /** Gemini Enterprise Agent Platform only. Metadata about the request. */
+  /** Gemini platform only. Metadata about the request. */
   val metadata: EmbedContentMetadata? = null,
 
   /**

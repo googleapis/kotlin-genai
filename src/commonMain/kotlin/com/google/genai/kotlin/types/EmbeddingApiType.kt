@@ -21,7 +21,7 @@ package com.google.genai.kotlin.types
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
-/** Enum representing the Gemini Enterprise Agent Platform embedding API to use. */
+/** Enum representing the Gemini platform embedding API to use. */
 @Serializable
 @JvmInline
 value class EmbeddingApiType(val value: String) {

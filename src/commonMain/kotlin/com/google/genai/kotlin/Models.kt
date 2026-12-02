@@ -4744,8 +4744,8 @@ class Models internal constructor(internal val apiClient: ApiClient) {
    * @param contents The List<Content> to compute tokens for.
    * @param config Optional configuration for computing tokens.
    * @return A [ComputeTokensResponse] object containing the token information.
-   * @throws UnsupportedOperationException if called with a non-Gemini Enterprise Agent Platform
-   *   (previously known as Vertex AI) client.
+   * @throws UnsupportedOperationException if called with a non-Gemini platform (previously known as
+   *   Vertex AI) client.
    */
   suspend fun computeTokens(
     model: String,
@@ -5081,8 +5081,8 @@ class Models internal constructor(internal val apiClient: ApiClient) {
    * @param content The Content object to compute tokens for.
    * @param config Optional configuration for computing tokens.
    * @return A [ComputeTokensResponse] object containing the token information.
-   * @throws UnsupportedOperationException if called with a non-Gemini Enterprise Agent Platform
-   *   (previously known as Vertex AI) client.
+   * @throws UnsupportedOperationException if called with a non-Gemini platform (previously known as
+   *   Vertex AI) client.
    */
   suspend fun computeTokens(
     model: String,
@@ -5101,8 +5101,8 @@ class Models internal constructor(internal val apiClient: ApiClient) {
    * @param text The text string to compute tokens for.
    * @param config Optional configuration for computing tokens.
    * @return A [ComputeTokensResponse] object containing the token information.
-   * @throws UnsupportedOperationException if called with a non-Gemini Enterprise Agent Platform
-   *   (previously known as Vertex AI) client.
+   * @throws UnsupportedOperationException if called with a non-Gemini platform (previously known as
+   *   Vertex AI) client.
    */
   suspend fun computeTokens(
     model: String,

@@ -27,9 +27,6 @@ data class ContentEmbedding(
   /** A list of floats representing an embedding. */
   val values: List<Double>? = null,
 
-  /**
-   * Gemini Enterprise Agent Platform only. Statistics of the input text associated with this
-   * embedding.
-   */
+  /** Gemini platform only. Statistics of the input text associated with this embedding. */
   val statistics: ContentEmbeddingStatistics? = null,
 )

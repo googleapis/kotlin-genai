@@ -67,7 +67,7 @@ internal object Transformers {
   /**
    * Resolves the role of a [Content] the caller is sending as its own message.
    *
-   * The Gemini Enterprise Agent Platform API rejects a content with no role, so the entry points
+   * The Gemini platform API rejects a content with no role, so the entry points
    * taking a single content set it here rather than letting the request fail. A list of contents is
    * left alone: it is a conversation, and its model turns have to keep their own role.
    */

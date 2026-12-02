@@ -22,7 +22,7 @@ import kotlinx.coroutines.runBlocking
 /**
  * An example of using the Google Gen AI Kotlin SDK to compute detailed token info.
  *
- * Note: computeTokens is only supported by the Gemini Enterprise Agent Platform API.
+ * Note: computeTokens is only supported by the Gemini platform API.
  *
  * Usage:
  *

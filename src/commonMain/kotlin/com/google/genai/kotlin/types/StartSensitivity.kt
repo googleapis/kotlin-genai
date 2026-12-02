@@ -30,8 +30,8 @@ value class StartSensitivity(val value: String) {
   companion object {
 
     /**
-     * The default is START_SENSITIVITY_LOW for Gemini Enterprise Agent Platform and
-     * START_SENSITIVITY_HIGH for Gemini Live.
+     * The default is START_SENSITIVITY_LOW for Gemini platform and START_SENSITIVITY_HIGH for
+     * Gemini Live.
      */
     val START_SENSITIVITY_UNSPECIFIED = StartSensitivity("START_SENSITIVITY_UNSPECIFIED")
 

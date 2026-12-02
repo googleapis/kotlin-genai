@@ -2534,8 +2534,8 @@ class Batches internal constructor(internal val apiClient: ApiClient) {
    *
    * @param name A fully-qualified BatchJob resource name or ID. Example:
    *   "projects/.../locations/.../batchPredictionJobs/456" or "456" when project and location are
-   *   initialized in the Gemini Enterprise Agent Platform client. Or "batches/abc" using the Gemini
-   *   Developer API client.
+   *   initialized in the Gemini platform client. Or "batches/abc" using the Gemini Developer API
+   *   client.
    * @param config A [GetBatchJobConfig] for configuring the get request.
    * @return A [BatchJob] object that contains the info of the batch job.
    */
@@ -2590,8 +2590,8 @@ class Batches internal constructor(internal val apiClient: ApiClient) {
    *
    * @param name A fully-qualified BatchJob resource name or ID. Example:
    *   "projects/.../locations/.../batchPredictionJobs/456" or "456" when project and location are
-   *   initialized in the Gemini Enterprise Agent Platform client. Or "batches/abc" using the Gemini
-   *   Developer API client.
+   *   initialized in the Gemini platform client. Or "batches/abc" using the Gemini Developer API
+   *   client.
    * @param config A [CancelBatchJobConfig] for configuring the cancel request.
    */
   suspend fun cancel(name: String, config: CancelBatchJobConfig? = null): Unit {
@@ -2704,8 +2704,8 @@ class Batches internal constructor(internal val apiClient: ApiClient) {
    *
    * @param name A fully-qualified BatchJob resource name or ID. Example:
    *   "projects/.../locations/.../batchPredictionJobs/456" or "456" when project and location are
-   *   initialized in the Gemini Enterprise Agent Platform client. Or "batches/abc" using the Gemini
-   *   Developer API client.
+   *   initialized in the Gemini platform client. Or "batches/abc" using the Gemini Developer API
+   *   client.
    * @param config A [DeleteBatchJobConfig] for configuring the delete request.
    * @return A [DeleteResourceJob] object that shows the status of the deletion.
    */

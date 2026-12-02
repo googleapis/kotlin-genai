@@ -36,7 +36,7 @@ internal data class EmbedContentParametersPrivate(
   /** The single content to embed. Only the `parts.text` fields will be counted. */
   val content: Content? = null,
 
-  /** The Gemini Enterprise Agent Platform embedding API to use. */
+  /** The Gemini platform embedding API to use. */
   val embeddingApiType: EmbeddingApiType? = null,
 
   /** The multiple contents to embed. */

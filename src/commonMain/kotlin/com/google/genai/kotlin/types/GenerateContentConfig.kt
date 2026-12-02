@@ -180,7 +180,7 @@ data class GenerateContentConfig(
 
   /**
    * Enables enhanced civic answers. It may not be available for all models. This field is not
-   * supported in Gemini Enterprise Agent Platform.
+   * supported in Gemini platform.
    */
   val enableEnhancedCivicAnswers: Boolean? = null,
 
@@ -220,7 +220,7 @@ data class GenerateContentConfig(
 
   /**
    * Configures the logging behavior for a given request. If set, it takes precedence over the
-   * project-level logging config. This field is not supported in Gemini Enterprise Agent Platform.
+   * project-level logging config. This field is not supported in Gemini platform.
    */
   val store: Boolean? = null,
 )

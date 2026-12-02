@@ -24,7 +24,7 @@ const val GEMINI_MODEL_NAME = "gemini-3.8-flash"
 /** The Live API model used by the Live examples on the Gemini Developer API. */
 const val LIVE_MODEL_NAME = "gemini-3.1-flash-live-preview"
 
-/** The Live API model used by the Live examples on the Gemini Enterprise Agent Platform API. */
+/** The Live API model used by the Live examples on the Gemini platform API. */
 const val ENTERPRISE_LIVE_MODEL_NAME = "gemini-live-2.5-flash-native-audio"
 
 /**

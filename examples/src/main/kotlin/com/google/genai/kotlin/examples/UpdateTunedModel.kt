@@ -23,7 +23,7 @@ import kotlinx.coroutines.runBlocking
 /**
  * An example of using the Google Gen AI Kotlin SDK to update a tuned model.
  *
- * Note: update is only supported by the Gemini Enterprise Agent Platform API.
+ * Note: update is only supported by the Gemini platform API.
  *
  * Usage:
  *

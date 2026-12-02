@@ -24,7 +24,7 @@ import kotlinx.coroutines.runBlocking
  *
  * Usage:
  *
- * 1a. If you are using Gemini Enterprise Agent Platform, setup ADC to get credentials:
+ * 1a. If you are using Gemini platform, setup ADC to get credentials:
  * https://cloud.google.com/docs/authentication/provide-credentials-adc#google-idp
  *
  * Then set Project, Location, and GOOGLE_GENAI_USE_ENTERPRISE flag as environment variables:
@@ -49,7 +49,7 @@ object GetModel {
   @JvmStatic
   fun main(args: Array<String>) =
     runBlocking<Unit> {
-      // Gemini Enterprise Agent Platform also supports getting info on a tuned model.
+      // Gemini platform also supports getting info on a tuned model.
       // You can pass the tuned model ID as an argument.
       val modelId = args.firstOrNull() ?: GEMINI_MODEL_NAME
 

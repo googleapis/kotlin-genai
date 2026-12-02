@@ -25,17 +25,14 @@ import kotlinx.serialization.Serializable
 data class ContentEmbeddingStatistics(
 
   /**
-   * Gemini Enterprise Agent Platform only. If the input text was truncated due to having a length
-   * longer than the allowed maximum input.
+   * Gemini platform only. If the input text was truncated due to having a length longer than the
+   * allowed maximum input.
    */
   val truncated: Boolean? = null,
 
-  /** Gemini Enterprise Agent Platform only. Number of tokens of the input text. */
+  /** Gemini platform only. Number of tokens of the input text. */
   val tokenCount: Double? = null,
 
-  /**
-   * Gemini Enterprise Agent Platform only. List of modalities and their token count for the input
-   * content.
-   */
+  /** Gemini platform only. List of modalities and their token count for the input content. */
   val tokensDetails: List<ModalityTokenCount>? = null,
 )

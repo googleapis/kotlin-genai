@@ -2730,8 +2730,8 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
   /**
    * Cancels a tuning job resource.
    *
-   * @param name The resource name of the tuning job. For Gemini Enterprise Agent Platform, this is
-   *   the full resource name. For Gemini API, this is `tunedModels/{id}`.
+   * @param name The resource name of the tuning job. For Gemini platform, this is the full resource
+   *   name. For Gemini API, this is `tunedModels/{id}`.
    * @param config A [CancelTuningJobConfig] for configuring the cancel request.
    * @return A [CancelTuningJobResponse] object.
    */
@@ -2978,8 +2978,8 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
   /**
    * Gets a tuning job.
    *
-   * @param name The resource name of the tuning job. For Gemini Enterprise Agent Platform, this is
-   *   the full resource name. For Gemini API, this is `tunedModels/{id}`.
+   * @param name The resource name of the tuning job. For Gemini platform, this is the full resource
+   *   name. For Gemini API, this is `tunedModels/{id}`.
    * @param config A [GetTuningJobConfig] for configuring the get request.
    * @return A [TuningJob] object.
    */

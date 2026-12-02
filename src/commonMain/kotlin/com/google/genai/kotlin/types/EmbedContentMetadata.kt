@@ -20,13 +20,10 @@ package com.google.genai.kotlin.types
 
 import kotlinx.serialization.Serializable
 
-/** Request-level metadata for the Gemini Enterprise Agent Platform Embed Content API. */
+/** Request-level metadata for the Gemini platform Embed Content API. */
 @Serializable
 data class EmbedContentMetadata(
 
-  /**
-   * Gemini Enterprise Agent Platform only. The total number of billable characters included in the
-   * request.
-   */
+  /** Gemini platform only. The total number of billable characters included in the request. */
   val billableCharacterCount: Int? = null
 )

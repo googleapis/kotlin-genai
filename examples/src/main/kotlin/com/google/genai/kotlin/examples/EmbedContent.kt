@@ -28,11 +28,11 @@ import kotlinx.coroutines.runBlocking
  * An example of using the Google Gen AI Kotlin SDK to calculate embeddings.
  *
  * This example demonstrates basic and advanced features of the `embedContent` API, focusing on
- * `gemini-embedding-2` capabilities under Gemini Enterprise Agent Platform.
+ * `gemini-embedding-2` capabilities under Gemini platform.
  *
  * Usage:
  *
- * 1a. If you are using Gemini Enterprise Agent Platform, setup ADC to get credentials:
+ * 1a. If you are using Gemini platform, setup ADC to get credentials:
  * https://cloud.google.com/docs/authentication/provide-credentials-adc#google-idp
  *
  * Then set Project, Location, and GOOGLE_GENAI_USE_ENTERPRISE flag as environment variables:

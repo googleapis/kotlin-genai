@@ -30,8 +30,8 @@ value class EndSensitivity(val value: String) {
   companion object {
 
     /**
-     * The default is END_SENSITIVITY_LOW for Gemini Enterprise Agent Platform and
-     * END_SENSITIVITY_HIGH for Gemini Live.
+     * The default is END_SENSITIVITY_LOW for Gemini platform and END_SENSITIVITY_HIGH for Gemini
+     * Live.
      */
     val END_SENSITIVITY_UNSPECIFIED = EndSensitivity("END_SENSITIVITY_UNSPECIFIED")
 

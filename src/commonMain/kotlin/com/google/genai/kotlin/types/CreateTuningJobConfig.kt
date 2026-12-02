@@ -69,15 +69,12 @@ data class CreateTuningJobConfig(
   /** Tuning mode for tuning. */
   val tuningMode: TuningMode? = null,
 
-  /**
-   * Custom base model for tuning. This is only supported for OSS models in Gemini Enterprise Agent
-   * Platform.
-   */
+  /** Custom base model for tuning. This is only supported for OSS models in Gemini platform. */
   val customBaseModel: String? = null,
 
   /**
    * The batch size hyperparameter for tuning. This is only supported for OSS models in Gemini
-   * Enterprise Agent Platform.
+   * platform.
    */
   val batchSize: Int? = null,
 

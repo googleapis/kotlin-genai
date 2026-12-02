@@ -9,7 +9,7 @@ The Google Gen AI Kotlin SDK provides an idiomatic Kotlin interface for
 developers to integrate Google's generative models into their applications. It
 supports both the [Gemini Developer API](https://ai.google.dev/gemini-api/docs)
 and the
-[Gemini Enterprise Agent Platform API](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/overview)
+[Gemini platform API](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/overview)
 (formerly Vertex AI).
 
 > [!WARNING]
@@ -109,7 +109,7 @@ For Maven projects (JVM only), use the `-jvm` suffixed artifact:
 ### Create a client
 
 The `Client` class is the main entry point for the SDK. You can initialize it to
-use either the Gemini Developer API or the Gemini Enterprise Agent Platform API.
+use either the Gemini Developer API or the Gemini platform API.
 
 #### 1. Using Environment Variables (Recommended)
 
@@ -121,7 +121,7 @@ The client can automatically pick up configuration from environment variables.
 export GOOGLE_API_KEY="your-api-key"
 ```
 
-**For Gemini Enterprise Agent Platform API:** Set `GOOGLE_GENAI_USE_ENTERPRISE`,
+**For Gemini platform API:** Set `GOOGLE_GENAI_USE_ENTERPRISE`,
 `GOOGLE_CLOUD_PROJECT`, and `GOOGLE_CLOUD_LOCATION`.
 
 ```bash
@@ -148,7 +148,7 @@ You can also pass the configuration explicitly when creating the client.
 val client = Client(apiKey = "your-api-key")
 ```
 
-**For Gemini Enterprise Agent Platform API:**
+**For Gemini platform API:**
 
 ```kotlin
 val client = Client(
@@ -544,7 +544,7 @@ Start a Live API session using `client.live.connect(model, config)`. The
 returned session object manages the underlying WebSocket connection.
 
 > [!NOTE]
-> On the Gemini Enterprise Agent Platform API, the Live models are served from
+> On the Gemini platform API, the Live models are served from
 > regional locations only. Set `GOOGLE_CLOUD_LOCATION` to a region such as
 > `us-central1`; the default `global` location returns a 404.
 
@@ -740,7 +740,7 @@ val response = client.models.embedContent(
 You can generate embeddings for multimodal content (text and images).
 
 **Using Inline Image Bytes (Works on both Gemini Developer API and Gemini
-Enterprise Agent Platform):**
+platform):**
 
 ```kotlin
 import com.google.genai.kotlin.types.Blob
@@ -762,7 +762,7 @@ val response = client.models.embedContent(
 )
 ```
 
-**Using Google Cloud Storage (Gemini Enterprise Agent Platform only):**
+**Using Google Cloud Storage (Gemini platform only):**
 
 ```kotlin
 import com.google.genai.kotlin.types.Content
@@ -935,7 +935,7 @@ fun main() = runBlocking {
 ### Tunings
 
 The SDK provides methods for creating and managing fine-tuned models. Tunings
-are only supported in the Gemini Enterprise Agent Platform API.
+are only supported in the Gemini platform API.
 
 ```kotlin
 import com.google.genai.kotlin.Client
@@ -990,7 +990,7 @@ fun main() = runBlocking {
     Client().use { client ->
         // Create a batch job
         val src = BatchJobSource(
-            fileName = "YOUR_FILE_NAME" // Or use gcsUri/bigqueryUri for Gemini Enterprise Agent Platform
+            fileName = "YOUR_FILE_NAME" // Or use gcsUri/bigqueryUri for Gemini platform
         )
 
         val batchJob = client.batches.create(
@@ -1055,8 +1055,8 @@ You can count the number of tokens in a prompt before sending it to the model.
 The SDK provides two methods for this: `countTokens` and `computeTokens`.
 
 Use `countTokens` to get the total number of tokens for a given prompt. This
-method is supported by both the Gemini Developer API and the Gemini Enterprise
-Agent Platform API.
+method is supported by both the Gemini Developer API and the Gemini platform
+API.
 
 ```kotlin
 import com.google.genai.kotlin.Client
@@ -1076,7 +1076,7 @@ fun main() = runBlocking {
 
 To get detailed token information, including a list of token IDs and their
 corresponding representations, use `computeTokens`. `computeTokens` is only
-supported by the Gemini Enterprise Agent Platform API.
+supported by the Gemini platform API.
 
 ```kotlin
 import com.google.genai.kotlin.Client
@@ -1112,7 +1112,7 @@ import kotlinx.coroutines.runBlocking
 
 fun main() = runBlocking {
     Client().use { client ->
-        // Gemini Enterprise Agent Platform also supports getting info on a
+        // Gemini platform also supports getting info on a
         // tuned model. To do this, instantiate a Client with your project and
         // location and pass the tuned model ID to get, i.e.
         // "projects/your-project-id/locations/us-central1/models/your-model-id"
@@ -1129,8 +1129,7 @@ fun main() = runBlocking {
 
 Use `models.update` to update the properties of an existing tuned model.
 
-**Note**:`models.update` is only supported on Gemini Enterprise Agent
-Platform.
+**Note**:`models.update` is only supported on Gemini platform.
 
 ```kotlin
 import com.google.genai.kotlin.Client
@@ -1161,8 +1160,7 @@ fun main() = runBlocking {
 
 Use `models.delete` to delete a tuned model.
 
-**Note**:`models.delete` is only supported on Gemini Enterprise Agent
-Platform.
+**Note**:`models.delete` is only supported on Gemini platform.
 
 ```kotlin
 import com.google.genai.kotlin.Client
@@ -1207,7 +1205,7 @@ fun main() = runBlocking {
 The SDK supports creating and using ephemeral authentication tokens. This allows you to generate a short-lived token on a secure backend and pass it to a client application. The client can then connect directly to the Live API without exposing your primary API keys or Google Cloud credentials.
 
 > [!NOTE]
-> Ephemeral tokens are currently only supported by the Live API in the Gemini Developer API (not Gemini Enterprise Agent Platform) and require setting the API version to `v1alpha`. The tokens API is also marked as `@ExperimentalGenAiApi`.
+> Ephemeral tokens are currently only supported by the Live API in the Gemini Developer API (not Gemini platform) and require setting the API version to `v1alpha`. The tokens API is also marked as `@ExperimentalGenAiApi`.
 
 To create a token, use `client.authTokens.create` with a `CreateAuthTokenConfig` that defines the constraints for the Live session. Then, initialize a new `Client` on the client application using the generated token as the `apiKey`.
 

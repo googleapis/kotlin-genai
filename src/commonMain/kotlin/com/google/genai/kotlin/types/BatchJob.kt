@@ -44,10 +44,7 @@ data class BatchJob(
   /** Output only. Time when the Job for the first time entered the `JOB_STATE_RUNNING` state. */
   @Serializable(with = InstantSerializer::class) val startTime: Instant? = null,
 
-  /**
-   * The time when the BatchJob was completed. This field is for Gemini Enterprise Agent Platform
-   * only.
-   */
+  /** The time when the BatchJob was completed. This field is for Gemini platform only. */
   @Serializable(with = InstantSerializer::class) val endTime: Instant? = null,
 
   /** The time when the BatchJob was last updated. */
@@ -56,15 +53,15 @@ data class BatchJob(
   /** The name of the model that produces the predictions via the BatchJob. */
   val model: String? = null,
 
-  /** Configuration for the input data. This field is for Gemini Enterprise Agent Platform only. */
+  /** Configuration for the input data. This field is for Gemini platform only. */
   val src: BatchJobSource? = null,
 
   /** Configuration for the output data. */
   val dest: BatchJobDestination? = null,
 
   /**
-   * Statistics on completed and failed prediction instances. This field is for Gemini Enterprise
-   * Agent Platform only.
+   * Statistics on completed and failed prediction instances. This field is for Gemini platform
+   * only.
    */
   val completionStats: CompletionStats? = null,
 

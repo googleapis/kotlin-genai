@@ -28,8 +28,8 @@ data class TuningValidationDataset(
   val gcsUri: String? = null,
 
   /**
-   * The resource name of the Gemini Enterprise Agent Platform (previously known as Vertex AI)
-   * Multimodal Dataset that is used as validation dataset. Example:
+   * The resource name of the Gemini platform (previously known as Vertex AI) Multimodal Dataset
+   * that is used as validation dataset. Example:
    * 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.
    */
   val vertexDatasetResource: String? = null,

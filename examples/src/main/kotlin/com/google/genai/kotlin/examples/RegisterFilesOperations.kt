@@ -26,8 +26,7 @@ import kotlinx.coroutines.runBlocking
 /**
  * Example demonstrating how to register a file from a Google Cloud Storage URI.
  *
- * Note: This operation is only supported by the Gemini Developer API (not Gemini Enterprise Agent
- * Platform).
+ * Note: This operation is only supported by the Gemini Developer API (not Gemini platform).
  *
  * Prerequisites:
  * 1. Set `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) -- this is what the client authenticates with.

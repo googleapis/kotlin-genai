@@ -29,7 +29,7 @@ import kotlinx.coroutines.runBlocking
  *
  * Usage:
  *
- * 1a. If you are using Gemini Enterprise Agent Platform, setup ADC to get credentials:
+ * 1a. If you are using Gemini platform, setup ADC to get credentials:
  * https://cloud.google.com/docs/authentication/provide-credentials-adc#google-idp
  *
  * Then set Project, Location, and GOOGLE_GENAI_USE_ENTERPRISE flag as environment variables. The

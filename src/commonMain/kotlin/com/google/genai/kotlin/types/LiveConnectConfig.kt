@@ -140,8 +140,8 @@ data class LiveConnectConfig(
   val translationConfig: TranslationConfig? = null,
 
   /**
-   * Labels with user-defined metadata for the session. In Gemini Enterprise Agent Platform, they
-   * are used for billing and reporting.
+   * Labels with user-defined metadata for the session. In Gemini platform, they are used for
+   * billing and reporting.
    */
   val labels: Map<String, String>? = null,
 )
