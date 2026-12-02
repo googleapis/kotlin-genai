@@ -21,6 +21,7 @@ import com.google.auth.oauth2.GoogleCredentials
 import com.google.genai.kotlin.types.HttpOptions
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.websocket.WebSocketException
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -30,6 +31,7 @@ import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -347,7 +349,11 @@ class ApiClientTest {
     var capturedRequest: HttpRequestData? = null
     val engine = createMockEngine { capturedRequest = it }
 
-    ApiClient(apiKey = "test-api-key", httpOptions = HttpOptions(apiVersion = "v1"), engine = engine)
+    ApiClient(
+        apiKey = "test-api-key",
+        httpOptions = HttpOptions(apiVersion = "v1"),
+        engine = engine,
+      )
       .use { client ->
         client.request(
           "POST",
@@ -366,7 +372,11 @@ class ApiClientTest {
     val engine = createMockEngine { capturedRequest = it }
 
     ApiClient(apiKey = "test-api-key", engine = engine).use { client ->
-      client.request("POST", "upload/{api_version}/files", httpOptions = HttpOptions(apiVersion = ""))
+      client.request(
+        "POST",
+        "upload/{api_version}/files",
+        httpOptions = HttpOptions(apiVersion = ""),
+      )
     }
 
     assertNotNull(capturedRequest)
@@ -669,5 +679,194 @@ class ApiClientTest {
           }
         assertTrue(exception.message!!.contains("not Gemini Enterprise"))
       }
+  }
+
+  @Test
+  fun testBuildWebSocketUrl_defaultEndpoints() {
+    ApiClient(apiKey = "test-api-key").use { client ->
+      assertEquals(
+        "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${GOOGLE_AI_API_DEFAULT_VERSION}.GenerativeService.BidiGenerateContent",
+        client.buildWebSocketUrl(),
+      )
+    }
+
+    ApiClient(apiKey = "auth_tokens/test-token").use { client ->
+      assertEquals(
+        "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained",
+        client.buildWebSocketUrl(HttpOptions(apiVersion = "v1alpha")),
+      )
+    }
+
+    ApiClient(project = "test-project", location = "us-central1", enterprise = true).use { client ->
+      assertEquals(
+        "wss://us-central1-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent",
+        client.buildWebSocketUrl(),
+      )
+    }
+  }
+
+  @Test
+  fun testBuildWebSocketUrl_preservesQueryStringAndPathPrefix() {
+    val cases =
+      listOf(
+        "https://gateway.example.com?model=gemini-3.8-live" to
+          "wss://gateway.example.com/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "https://gateway.example.com/?model=gemini-3.8-live" to
+          "wss://gateway.example.com/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "https://gateway.example.com/proxy/?model=gemini-3.8-live&region=us" to
+          "wss://gateway.example.com/proxy/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live&region=us",
+        "http://127.0.0.1:1455/prefix?model=gemini-3.8-live" to
+          "ws://127.0.0.1:1455/prefix/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "ws://localhost:8080/proxy?model=gemini-3.8-live" to
+          "ws://localhost:8080/proxy/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "wss://gateway.example.com:8443/proxy/?model=gemini-3.8-live" to
+          "wss://gateway.example.com:8443/proxy/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "HTTPS://gateway.example.com?model=gemini-3.8-live" to
+          "wss://gateway.example.com/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "  https://gateway.example.com?model=gemini-3.8-live  " to
+          "wss://gateway.example.com/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "http://[::1]:8080/proxy?model=gemini-3.8-live" to
+          "ws://[::1]:8080/proxy/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+        "https://gateway.example.com/proxy?model=gemini-3.8-live#frag" to
+          "wss://gateway.example.com/proxy/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent?model=gemini-3.8-live",
+      )
+
+    for ((baseUrl, expected) in cases) {
+      ApiClient(
+          apiKey = "test-api-key",
+          enterprise = true,
+          httpOptions = HttpOptions(baseUrl = baseUrl),
+        )
+        .use { client -> assertEquals(expected, client.buildWebSocketUrl(), "baseUrl=$baseUrl") }
+    }
+  }
+
+  @Test
+  fun testBuildWebSocketUrl_perCallHttpOptionsOverridesBaseUrlWithQuery() {
+    ApiClient(apiKey = "test-api-key").use { client ->
+      val wsUrl =
+        client.buildWebSocketUrl(
+          HttpOptions(
+            baseUrl = "https://gateway.example.com/live?model=gemini-3.8-live",
+            apiVersion = "v1beta",
+          )
+        )
+      assertEquals(
+        "wss://gateway.example.com/live/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?model=gemini-3.8-live",
+        wsUrl,
+      )
+    }
+  }
+
+  @Test
+  fun testBuildWebSocketUrl_invalidBaseUrl_throwsIllegalArgumentException() {
+    val invalidUrls =
+      listOf(
+        "aiplatform.googleapis.com:443",
+        "gateway.example.com/live",
+        "ftp://gateway.example.com",
+        "https:///missing-host",
+        "https://:8080/missing-host",
+        "https://?model=gemini-3.8-live",
+        "https://\\foo",
+        "https://[]",
+        "https://[]:8080",
+        "https://[::1]junk",
+        "https://gateway.example.com:notaport",
+        "https://gateway.example.com/live?sig=%zz",
+      )
+
+    for (invalidUrl in invalidUrls) {
+      ApiClient(apiKey = "test-api-key", httpOptions = HttpOptions(baseUrl = invalidUrl)).use {
+        client ->
+        assertFailsWith<IllegalArgumentException>("invalidUrl=$invalidUrl") {
+          client.buildWebSocketUrl()
+        }
+      }
+    }
+  }
+
+  @Test
+  fun testBuildWebSocketUrl_invalidBaseUrl_redactsSensitiveUrlParts() {
+    val sensitiveInvalidUrls =
+      listOf(
+        "secret-user:secret-pass@gateway.example.com/live?token=secret-token&next=https://other#secret-frag",
+        "ftp://secret-user:secret-pass@gateway.example.com/live?token=secret-token#secret-frag",
+        "https://secret-user:secret-pass@?token=secret-token#secret-frag",
+        "https://secret-user:secret-pass@gateway.example.com:notaport/live?token=secret-token#secret-frag",
+        "https://secret-user:secret-pass@gateway.example.com/live?token=secret-token%zz#secret-frag",
+      )
+
+    for (invalidUrl in sensitiveInvalidUrls) {
+      ApiClient(apiKey = "test-api-key", httpOptions = HttpOptions(baseUrl = invalidUrl)).use {
+        client ->
+        val exception =
+          assertFailsWith<IllegalArgumentException>("invalidUrl=$invalidUrl") {
+            client.buildWebSocketUrl()
+          }
+        val message = exception.message.orEmpty()
+        assertNull(exception.cause, "Unexpected cause for $invalidUrl")
+        assertFalse(message.contains("secret-user"), "Leaked userinfo in: $message")
+        assertFalse(message.contains("secret-pass"), "Leaked password in: $message")
+        assertFalse(message.contains("secret-token"), "Leaked query in: $message")
+        assertFalse(message.contains("secret-frag"), "Leaked fragment in: $message")
+      }
+    }
+  }
+
+  @Test
+  fun testOpenWebSocketSession_sendsPreservedQueryStringAndCustomHeaders() = runTest {
+    var capturedRequest: HttpRequestData? = null
+    val engine = createMockEngine { capturedRequest = it }
+
+    ApiClient(
+        apiKey = "test-api-key",
+        enterprise = true,
+        httpOptions =
+          HttpOptions(
+            baseUrl = "https://gateway.example.com/proxy?model=gemini-3.8-live",
+            headers = mapOf("X-Gateway-Token" to "gw-secret"),
+          ),
+        engine = engine,
+      )
+      .use { client ->
+        assertFailsWith<WebSocketException> {
+          client.openWebSocketSession(
+            HttpOptions(headers = mapOf("X-Session-Header" to "session-val"))
+          )
+        }
+      }
+
+    assertNotNull(capturedRequest)
+    assertEquals("wss", capturedRequest!!.url.protocol.name)
+    assertEquals("gateway.example.com", capturedRequest!!.url.host)
+    assertEquals(
+      "/proxy/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent",
+      capturedRequest!!.url.encodedPath,
+    )
+    assertEquals("gemini-3.8-live", capturedRequest!!.url.parameters["model"])
+    assertEquals("gw-secret", capturedRequest!!.headers["X-Gateway-Token"])
+    assertEquals("session-val", capturedRequest!!.headers["X-Session-Header"])
+    assertEquals("test-api-key", capturedRequest!!.headers["x-goog-api-key"])
+  }
+
+  @Test
+  fun testOpenWebSocketSession_withAuthToken_sendsTokenAuthorizationHeader() = runTest {
+    var capturedRequest: HttpRequestData? = null
+    val engine = createMockEngine { capturedRequest = it }
+
+    ApiClient(apiKey = "auth_tokens/test-token", engine = engine).use { client ->
+      assertFailsWith<WebSocketException> {
+        client.openWebSocketSession(HttpOptions(apiVersion = "v1alpha"))
+      }
+    }
+
+    assertNotNull(capturedRequest)
+    assertEquals(
+      "/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained",
+      capturedRequest!!.url.encodedPath,
+    )
+    assertEquals("Token auth_tokens/test-token", capturedRequest!!.headers["Authorization"])
+    assertEquals(null, capturedRequest!!.headers["x-goog-api-key"])
   }
 }

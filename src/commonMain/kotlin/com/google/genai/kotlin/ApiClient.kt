@@ -40,6 +40,8 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
+import io.ktor.http.URLDecodeException
+import io.ktor.http.URLParserException
 import io.ktor.http.Url
 import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.contentType
@@ -374,33 +376,16 @@ internal class ApiClient(
     return mergedOptions
   }
 
+  /** Builds the WebSocket URL for a Live API session. */
+  internal fun buildWebSocketUrl(httpOptions: HttpOptions? = null): String =
+    buildWebSocketUrlFromMerged(clientHttpOptions.merge(httpOptions))
+
   /** Opens a WebSocket session for the Live API. */
   internal suspend fun openWebSocketSession(
     httpOptions: HttpOptions? = null
   ): DefaultClientWebSocketSession {
     val mergedOptions = clientHttpOptions.merge(httpOptions)
-    val baseUrl = mergedOptions.baseUrl ?: throw IllegalStateException("baseUrl is required")
-    val cleanBaseUrl = baseUrl.removeSuffix("/")
-
-    val isEphemeralToken = apiKey != null && apiKey.startsWith("auth_tokens/")
-    if (isEphemeralToken && enterprise) {
-      throw IllegalArgumentException(
-        "Ephemeral tokens are only supported in the Gemini Developer API, not Gemini Enterprise (Vertex AI)."
-      )
-    }
-    val method = if (isEphemeralToken) "BidiGenerateContentConstrained" else "BidiGenerateContent"
-
-    val wsUrl =
-      if (enterprise) {
-        val version = mergedOptions.apiVersion ?: "v1beta1"
-        "${cleanBaseUrl.replaceFirst("http://", "ws://").replaceFirst("https://", "wss://")}/ws/google.cloud.aiplatform.$version.LlmBidiService/BidiGenerateContent"
-      } else {
-        val version = mergedOptions.apiVersion ?: GOOGLE_AI_API_DEFAULT_VERSION
-        if (isEphemeralToken && version != "v1alpha") {
-          println("Warning: The SDK's ephemeral token support is in v1alpha only.")
-        }
-        "${cleanBaseUrl.replaceFirst("http://", "ws://").replaceFirst("https://", "wss://")}/ws/google.ai.generativelanguage.$version.GenerativeService.$method"
-      }
+    val wsUrl = buildWebSocketUrlFromMerged(mergedOptions)
 
     return webSocketClient.webSocketSession(wsUrl) {
       mergedOptions.headers?.forEach { (k, v) ->
@@ -409,7 +394,7 @@ internal class ApiClient(
         }
       }
       if (apiKey != null) {
-        if (isEphemeralToken) {
+        if (isEphemeralToken()) {
           headers["Authorization"] = "Token $apiKey"
         } else {
           headers["x-goog-api-key"] = apiKey
@@ -418,6 +403,37 @@ internal class ApiClient(
         credentials.applyToRequest(this)
       }
     }
+  }
+
+  private fun isEphemeralToken(): Boolean = apiKey != null && apiKey.startsWith("auth_tokens/")
+
+  private fun buildWebSocketUrlFromMerged(mergedOptions: HttpOptions): String {
+    val baseUrl = mergedOptions.baseUrl ?: throw IllegalStateException("baseUrl is required")
+    val parsedBaseUrl = parseValidatedBaseUrl(baseUrl)
+
+    val isEphemeralToken = isEphemeralToken()
+    if (isEphemeralToken && enterprise) {
+      throw IllegalArgumentException(
+        "Ephemeral tokens are only supported in the Gemini Developer API, not Gemini Enterprise."
+      )
+    }
+
+    val wsBaseUrl = normalizeWebSocketBaseUrl(baseUrl.trim(), parsedBaseUrl.protocol.name)
+    val wsPath =
+      if (enterprise) {
+        val version = mergedOptions.apiVersion ?: "v1beta1"
+        "ws/google.cloud.aiplatform.$version.LlmBidiService/BidiGenerateContent"
+      } else {
+        val version = mergedOptions.apiVersion ?: GOOGLE_AI_API_DEFAULT_VERSION
+        if (isEphemeralToken && version != "v1alpha") {
+          println("Warning: The SDK's ephemeral token support is in v1alpha only.")
+        }
+        val method =
+          if (isEphemeralToken) "BidiGenerateContentConstrained" else "BidiGenerateContent"
+        "ws/google.ai.generativelanguage.$version.GenerativeService.$method"
+      }
+
+    return appendWebSocketPath(wsBaseUrl, wsPath)
   }
 
   private fun constructRequestUrl(
@@ -492,6 +508,106 @@ internal class ApiClient(
 }
 
 private val MULTI_REGIONAL_LOCATIONS = setOf("us", "eu")
+
+private val SUPPORTED_BASE_URL_SCHEMES = setOf("http", "https", "ws", "wss")
+
+/**
+ * Parses [baseUrl] after checking that it carries an explicit `http`, `https`, `ws`, or `wss`
+ * scheme and a non-empty host.
+ */
+internal fun parseValidatedBaseUrl(baseUrl: String): Url {
+  val trimmed = baseUrl.trim()
+  val redactedUrl = redactBaseUrlForError(trimmed)
+  val schemeEnd = findValidSchemeEnd(trimmed)
+  require(schemeEnd > 0) {
+    "Invalid baseUrl '$redactedUrl': must include a scheme (http, https, ws, or wss)."
+  }
+  val scheme = trimmed.substring(0, schemeEnd).lowercase()
+  require(scheme in SUPPORTED_BASE_URL_SCHEMES) {
+    "Unsupported baseUrl scheme '$scheme' in '$redactedUrl': expected http, https, ws, or wss."
+  }
+  val authorityStart = schemeEnd + 3
+  val authorityEnd =
+    trimmed.indexOfAny(charArrayOf('/', '\\', '?', '#'), authorityStart).let {
+      if (it == -1) trimmed.length else it
+    }
+  val authority = trimmed.substring(authorityStart, authorityEnd)
+  val hostPort = authority.substringAfterLast('@')
+  val hasHost =
+    if (hostPort.startsWith("[")) {
+      val closeBracket = hostPort.indexOf(']')
+      closeBracket > 1 && (closeBracket == hostPort.lastIndex || hostPort[closeBracket + 1] == ':')
+    } else {
+      hostPort.substringBefore(':').isNotEmpty()
+    }
+  require(hasHost) { "Invalid baseUrl '$redactedUrl': host must not be empty." }
+
+  val builder =
+    try {
+      URLBuilder(trimmed)
+    } catch (_: URLParserException) {
+      // Do not chain URLParserException because its message includes the full raw URL.
+      throw IllegalArgumentException("Invalid baseUrl '$redactedUrl'.")
+    }
+  // Check before build() because URLBuilder.build() falls back to "localhost" when host is empty.
+  require(builder.host.isNotEmpty()) { "Invalid baseUrl '$redactedUrl': host must not be empty." }
+  return try {
+    builder.build()
+  } catch (_: URLDecodeException) {
+    // Do not chain URLDecodeException because its message includes the raw undecoded value.
+    throw IllegalArgumentException("Invalid baseUrl '$redactedUrl': invalid percent-encoding.")
+  }
+}
+
+private fun findValidSchemeEnd(url: String): Int {
+  val firstDelimiter =
+    url.indexOfAny(charArrayOf('/', '\\', '?', '#')).let { if (it == -1) url.length else it }
+  val schemeEnd = url.indexOf("://").takeIf { it in 1 until firstDelimiter } ?: return -1
+  val scheme = url.substring(0, schemeEnd)
+  return if (scheme.all { it.isLetterOrDigit() || it == '+' || it == '-' || it == '.' }) {
+    schemeEnd
+  } else {
+    -1
+  }
+}
+
+private fun redactBaseUrlForError(trimmedUrl: String): String {
+  val withoutQueryOrFragment = trimmedUrl.substringBefore('#').substringBefore('?')
+  val schemeEnd = findValidSchemeEnd(withoutQueryOrFragment)
+  val authorityStart = if (schemeEnd > 0) schemeEnd + 3 else 0
+  val authorityEnd =
+    withoutQueryOrFragment.indexOfAny(charArrayOf('/', '\\'), authorityStart).let {
+      if (it == -1) withoutQueryOrFragment.length else it
+    }
+  val authority = withoutQueryOrFragment.substring(authorityStart, authorityEnd)
+  val atIndex = authority.lastIndexOf('@')
+  if (atIndex == -1) {
+    return withoutQueryOrFragment
+  }
+  return withoutQueryOrFragment.substring(0, authorityStart) +
+    authority.substring(atIndex + 1) +
+    withoutQueryOrFragment.substring(authorityEnd)
+}
+
+private fun normalizeWebSocketBaseUrl(url: String, scheme: String): String {
+  // RFC 6455 section 3 forbids fragments in WebSocket URIs.
+  val withoutFragment = url.substringBefore('#')
+  val schemeEnd = withoutFragment.indexOf("://")
+  val wsScheme =
+    when (scheme) {
+      "http" -> "ws"
+      "https" -> "wss"
+      else -> scheme
+    }
+  return wsScheme + withoutFragment.substring(schemeEnd)
+}
+
+private fun appendWebSocketPath(baseUrl: String, wsPath: String): String {
+  val queryIndex = baseUrl.indexOf('?')
+  val pathPart = (if (queryIndex == -1) baseUrl else baseUrl.substring(0, queryIndex)).trimEnd('/')
+  val query = if (queryIndex == -1) "" else baseUrl.substring(queryIndex)
+  return "$pathPart/$wsPath$query"
+}
 
 // Default HTTP retry configuration. Keep aligned with _api_client.py in the Python SDK.
 private const val DEFAULT_RETRY_ATTEMPTS = 5 // Including the initial call.
