@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.4.0](https://github.com/googleapis/kotlin-genai/compare/v2.3.0...v2.4.0) (2026-12-02)
+
+
+### Features
+
+* support batch inputs and usage metadata for Gemini embedding models on the Gemini platform ([a544aa4](https://github.com/googleapis/kotlin-genai/commit/a544aa4568b109901f75a7da196c76987ecd710c))
+* support server-side tool invocations on the Gemini platform ([fc349c4](https://github.com/googleapis/kotlin-genai/commit/fc349c472bd58e18fb013b6e83d3dedf39ab01f5))
+
+
+### Bug Fixes
+
+* preserve query strings in Live API WebSocket base URLs ([3455871](https://github.com/googleapis/kotlin-genai/commit/34558711e5522317ff25f839a7c5c62d36e373b0))
+
+
+### Documentation
+
+* update the new brand name ([1277b25](https://github.com/googleapis/kotlin-genai/commit/1277b2519491c49525048fe4b16ddeba91c32aa6))
+
 ## [2.3.0](https://github.com/googleapis/kotlin-genai/compare/v2.2.0...v2.3.0) (2026-11-20)
 
 
