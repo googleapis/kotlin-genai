@@ -5,8 +5,8 @@
 
 ### Features
 
-* support batch inputs and usage metadata for Gemini embedding models on Gemini Enterprise API ([a544aa4](https://github.com/googleapis/kotlin-genai/commit/a544aa4568b109901f75a7da196c76987ecd710c))
-* support server-side tool invocations on Gemini Enterprise API ([fc349c4](https://github.com/googleapis/kotlin-genai/commit/fc349c472bd58e18fb013b6e83d3dedf39ab01f5))
+* support batch inputs and usage metadata for Gemini embedding models on the Gemini platform ([a544aa4](https://github.com/googleapis/kotlin-genai/commit/a544aa4568b109901f75a7da196c76987ecd710c))
+* support server-side tool invocations on the Gemini platform ([fc349c4](https://github.com/googleapis/kotlin-genai/commit/fc349c472bd58e18fb013b6e83d3dedf39ab01f5))
 
 
 ### Bug Fixes
