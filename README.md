@@ -445,7 +445,7 @@ val client = Client(
             maxDelay = 60.0,       // Seconds.
             expBase = 2.0,
             jitter = 1.0,
-            httpStatusCodes = listOf(408, 429, 500, 502, 503, 504)
+            httpStatusCodes = listOf(408, 429, 500, 502, 503, 504, 529)
         )
     )
 )
@@ -453,6 +453,10 @@ val client = Client(
 
 Every field is optional and falls back to the value shown above. Setting
 `httpStatusCodes` replaces the default list rather than adding to it.
+
+The default list includes 429 (too many requests) and 529 (overloaded). A 529
+that still fails after the last attempt is thrown as a `ServerException`, like
+other 5xx statuses, not as a `ClientException`.
 
 The same options can be set per request, which overrides the client-level value:
 

@@ -70,6 +70,8 @@ class ApiClientRetryTest {
 
   private val tooManyRequests = HttpStatusCode(429, "Too Many Requests")
 
+  private val overloaded = HttpStatusCode(529, "Overloaded")
+
   /** An engine that throws for the first [failures] calls, then succeeds. */
   private class ThrowingEngine(private val failures: Int) {
     var calls = 0
@@ -254,6 +256,37 @@ class ApiClientRetryTest {
         engine = scripted.engine,
       )
       .use { client -> assertEquals(200, client.request("POST", "test/path").statusCode) }
+
+    assertEquals(2, scripted.calls)
+  }
+
+  @Test
+  fun testOverloaded_isRetryableByDefault() = runTest {
+    val scripted = ScriptedEngine(overloaded, HttpStatusCode.OK)
+
+    ApiClient(
+        apiKey = "k",
+        httpOptions = HttpOptions(retryOptions = noBackoff(attempts = 3)),
+        engine = scripted.engine,
+      )
+      .use { client -> assertEquals(200, client.request("POST", "test/path").statusCode) }
+
+    assertEquals(2, scripted.calls)
+  }
+
+  @Test
+  fun testOverloaded_isAServerExceptionOnceAttemptsRunOut() = runTest {
+    val scripted = ScriptedEngine(overloaded)
+
+    ApiClient(
+        apiKey = "k",
+        httpOptions = HttpOptions(retryOptions = noBackoff(attempts = 2)),
+        engine = scripted.engine,
+      )
+      .use { client ->
+        val response = client.request("POST", "test/path")
+        assertFailsWith<ServerException> { response.body() }
+      }
 
     assertEquals(2, scripted.calls)
   }

@@ -616,7 +616,7 @@ private const val DEFAULT_RETRY_MAX_DELAY = 60.0 // Seconds.
 private const val DEFAULT_RETRY_EXP_BASE = 2.0
 private const val DEFAULT_RETRY_JITTER = 1.0
 
-private val DEFAULT_RETRY_HTTP_STATUS_CODES = listOf(408, 429, 500, 502, 503, 504)
+private val DEFAULT_RETRY_HTTP_STATUS_CODES = listOf(408, 429, 500, 502, 503, 504, 529)
 
 /**
  * Sends a request via [send], retrying according to [retryOptions]. A null [retryOptions] means a
