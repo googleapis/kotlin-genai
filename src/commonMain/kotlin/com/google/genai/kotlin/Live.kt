@@ -212,8 +212,16 @@ internal constructor(
         activityStart = activityStart,
         activityEnd = activityEnd,
       )
-    val message = LiveClientMessage(realtimeInput = input)
-    send(message)
+    // Matches Python: the send-parameters converter accepts audioStreamEnd on both backends.
+    val parameterMap = Common.dataClassToMap(input)
+    val convertedMap =
+      if (apiClient.enterprise) {
+        LiveConverters.liveSendRealtimeInputParametersToVertex(parameterMap, null)
+      } else {
+        LiveConverters.liveSendRealtimeInputParametersToMldev(parameterMap, null)
+      }
+    val jsonStr = Common.mapToJsonObject(mapOf("realtimeInput" to convertedMap)).toString()
+    session.send(Frame.Text(jsonStr))
   }
 
   /**

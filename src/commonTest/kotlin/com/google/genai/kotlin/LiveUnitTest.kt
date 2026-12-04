@@ -16,6 +16,9 @@
 
 package com.google.genai.kotlin
 
+import com.google.genai.kotlin.types.ActivityEnd
+import com.google.genai.kotlin.types.ActivityStart
+import com.google.genai.kotlin.types.Blob
 import com.google.genai.kotlin.types.Content
 import com.google.genai.kotlin.types.FunctionDeclaration
 import com.google.genai.kotlin.types.LiveClientContextUpdate
@@ -249,6 +252,98 @@ class LiveUnitTest {
           .jsonPrimitive
           .content,
       )
+    }
+  }
+
+  /** Sends one realtime input on each backend and returns the frame text sent by each. */
+  private suspend fun sentRealtimeFrames(
+    send: suspend (LiveSession) -> Unit
+  ): Map<Boolean, String> =
+    listOf(false, true).associateWith { enterprise ->
+      val sentFrames = mutableListOf<Frame>()
+      coEvery { socket.send(capture(sentFrames)) } returns Unit
+      val apiClient =
+        ApiClient(
+          apiKey = "test-api-key",
+          enterprise = enterprise,
+          project = if (enterprise) "test-project" else null,
+          location = if (enterprise) "us-central1" else null,
+        )
+
+      send(LiveSession(socket, apiClient))
+
+      assertEquals(1, sentFrames.size)
+      (sentFrames.single() as Frame.Text).readText()
+    }
+
+  @Test
+  fun testSendRealtimeInput_audioStreamEnd() = runTest {
+    val frames = sentRealtimeFrames { it.sendRealtimeInput(audioStreamEnd = true) }
+
+    frames.forEach { (enterprise, frame) ->
+      assertEquals("""{"realtimeInput":{"audioStreamEnd":true}}""", frame, "enterprise=$enterprise")
+    }
+  }
+
+  @Test
+  fun testSendRealtimeInput_audio() = runTest {
+    val blob = Blob(mimeType = "audio/pcm;rate=16000", data = byteArrayOf(1, 2, 3))
+
+    val frames = sentRealtimeFrames { it.sendRealtimeInput(audio = blob) }
+
+    frames.forEach { (enterprise, frame) ->
+      assertEquals(
+        """{"realtimeInput":{"audio":{"data":"AQID","mimeType":"audio/pcm;rate=16000"}}}""",
+        frame,
+        "enterprise=$enterprise",
+      )
+    }
+  }
+
+  @Test
+  fun testSendRealtimeInput_video() = runTest {
+    val blob = Blob(mimeType = "image/jpeg", data = byteArrayOf(1, 2, 3))
+
+    val frames = sentRealtimeFrames { it.sendRealtimeInput(video = blob) }
+
+    frames.forEach { (enterprise, frame) ->
+      assertEquals(
+        """{"realtimeInput":{"video":{"data":"AQID","mimeType":"image/jpeg"}}}""",
+        frame,
+        "enterprise=$enterprise",
+      )
+    }
+  }
+
+  @Test
+  fun testSendRealtimeInput_text() = runTest {
+    val frames = sentRealtimeFrames { it.sendRealtimeInput(text = "Hello") }
+
+    frames.forEach { (enterprise, frame) ->
+      assertEquals("""{"realtimeInput":{"text":"Hello"}}""", frame, "enterprise=$enterprise")
+    }
+  }
+
+  @Test
+  fun testSendRealtimeInput_activityStartAndEnd() = runTest {
+    val start = sentRealtimeFrames { it.sendRealtimeInput(activityStart = ActivityStart()) }
+    val end = sentRealtimeFrames { it.sendRealtimeInput(activityEnd = ActivityEnd()) }
+
+    start.forEach { (enterprise, frame) ->
+      assertEquals("""{"realtimeInput":{"activityStart":{}}}""", frame, "enterprise=$enterprise")
+    }
+    end.forEach { (enterprise, frame) ->
+      assertEquals("""{"realtimeInput":{"activityEnd":{}}}""", frame, "enterprise=$enterprise")
+    }
+  }
+
+  @Test
+  fun testSendRealtimeInput_requiresExactlyOneParameter() = runTest {
+    val session = LiveSession(socket, ApiClient(apiKey = "test-api-key"))
+
+    assertFailsWith<IllegalArgumentException> { session.sendRealtimeInput() }
+    assertFailsWith<IllegalArgumentException> {
+      session.sendRealtimeInput(text = "Hello", audioStreamEnd = true)
     }
   }
 }
