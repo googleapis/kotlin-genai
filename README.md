@@ -526,6 +526,47 @@ val client = Client(
 )
 ```
 
+### Custom Base URL / API Gateway
+
+To route Gemini platform API requests through a custom API gateway without
+standard Google Cloud project, location, or API key credentials, initialize the
+client with `enterprise = true` and a non-`googleapis.com` `HttpOptions.baseUrl`
+along with your gateway headers:
+
+```kotlin
+import com.google.genai.kotlin.Client
+import com.google.genai.kotlin.types.HttpOptions
+
+val liveClient = Client(
+    enterprise = true,
+    httpOptions = HttpOptions(
+        baseUrl = "wss://gateway.example.com/live?model=gemini-3.8-live",
+        headers = mapOf("Authorization" to "Bearer YOUR_GATEWAY_TOKEN"),
+    ),
+)
+
+liveClient.use { client ->
+    client.live.connect("gemini-3.8-live").use { session ->
+        // Send and receive Live messages over the gateway WebSocket.
+    }
+}
+```
+
+- **Live API**: In gateway mode (no `project`, `location`, `apiKey`, or
+  `credentials`), the SDK uses `HttpOptions.baseUrl` (at the client level or in
+  `LiveConnectConfig.httpOptions`) directly as the WebSocket URL without
+  appending the standard `/ws/...` service path, mapping `http://` to `ws://`
+  and `https://` to `wss://`. When standard credentials are provided, the
+  standard `/ws/...` path is appended before any query parameters on `baseUrl`.
+- **Standard HTTP calls**: With no `project`, HTTP paths omit the
+  `projects/.../locations/.../` prefix; set `apiVersion = ""` in `HttpOptions`
+  to omit the version segment (producing
+  `{baseUrl}/publishers/google/models/gemini-3.8-flash:generateContent`).
+- **Separate client for Live query URLs**: If your Live `baseUrl` includes a
+  custom path or query string, use a dedicated `Client` instance for Live
+  sessions rather than sharing it with unary HTTP calls (for example, pass a
+  dedicated `Client` to ADK Kotlin's `Gemini(client, "gemini-3.8-live")`).
+
 ### Live API
 
 The Gemini Live API allows for real-time, bidirectional interaction with

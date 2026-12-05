@@ -21,6 +21,7 @@ import com.google.genai.kotlin.types.ActivityStart
 import com.google.genai.kotlin.types.Blob
 import com.google.genai.kotlin.types.Content
 import com.google.genai.kotlin.types.FunctionDeclaration
+import com.google.genai.kotlin.types.HttpOptions
 import com.google.genai.kotlin.types.LiveClientContextUpdate
 import com.google.genai.kotlin.types.LiveClientContextUpdateTools
 import com.google.genai.kotlin.types.Part
@@ -80,6 +81,47 @@ class LiveUnitTest {
     live().connect(TEST_MODEL)
 
     assertFalse(job.isCancelled)
+  }
+
+  @Test
+  fun testConnect_gatewayMode_sendsPublisherModelWithoutProjectOrLocation() = runTest {
+    val sentFrames = mutableListOf<Frame>()
+    coEvery { socket.send(capture(sentFrames)) } returns Unit
+    val apiClient =
+      spyk(
+        ApiClient(
+          enterprise = true,
+          httpOptions =
+            HttpOptions(baseUrl = "https://gateway.example.com/live?model=gemini-3.8-live"),
+          isGatewayMode = true,
+        )
+      )
+    coEvery { apiClient.openWebSocketSession(any()) } returns socket
+
+    Live(apiClient).connect("gemini-3.8-live")
+
+    assertEquals(1, sentFrames.size)
+    val json = Json.parseToJsonElement((sentFrames.single() as Frame.Text).readText()).jsonObject
+    assertEquals(
+      "publishers/google/models/gemini-3.8-live",
+      json["setup"]!!.jsonObject["model"]!!.jsonPrimitive.content,
+    )
+  }
+
+  @Test
+  fun testConnect_gatewayMode_stillValidatesModelName() = runTest {
+    val apiClient =
+      spyk(
+        ApiClient(
+          enterprise = true,
+          httpOptions = HttpOptions(baseUrl = "https://gateway.example.com/live"),
+          isGatewayMode = true,
+        )
+      )
+    coEvery { apiClient.openWebSocketSession(any()) } returns socket
+
+    assertFailsWith<IllegalArgumentException> { Live(apiClient).connect("") }
+    assertFailsWith<IllegalArgumentException> { Live(apiClient).connect("gemini-3.8-live?foo=bar") }
   }
 
   @Test

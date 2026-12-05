@@ -55,17 +55,16 @@ class Live internal constructor(private val apiClient: ApiClient) {
     if (
       apiClient.enterprise && apiClient.apiKey == null && !transformedModel.startsWith("projects/")
     ) {
-      val project =
-        apiClient.project
-          ?: throw IllegalStateException(
-            "project is required for Gemini Enterprise Agent Platform Live API."
-          )
-      val location =
-        apiClient.location
-          ?: throw IllegalStateException(
-            "location is required for Gemini Enterprise Agent Platform Live API."
-          )
-      transformedModel = "projects/$project/locations/$location/$transformedModel"
+      val project = apiClient.project
+      val location = apiClient.location
+      if (project != null && location != null) {
+        transformedModel = "projects/$project/locations/$location/$transformedModel"
+      } else if (!apiClient.isGatewayMode) {
+        if (project == null) {
+          throw IllegalStateException("project is required for Gemini platform Live sessions.")
+        }
+        throw IllegalStateException("location is required for Gemini platform Live sessions.")
+      }
     }
     val session = apiClient.openWebSocketSession(config?.httpOptions)
     val liveSession = LiveSession(session, apiClient)

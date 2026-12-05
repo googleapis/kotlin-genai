@@ -28,6 +28,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -663,5 +665,190 @@ class ClientTest {
         environment = mockEnvironment,
       )
     assertTrue(emptyEnvEnterpriseClient.isDefaultApiVersion)
+  }
+
+  @Test
+  fun testEnterpriseClientInitialization_customBaseUrlWithoutAuth_enablesGatewayMode() {
+    clearEnv()
+    var validatedSecurityArgs: Triple<Boolean, Boolean, Boolean>? = null
+    mockkStatic("com.google.genai.kotlin.GoogleCredentialsKt")
+    mockkStatic("com.google.genai.kotlin.SecurityContextKt")
+    try {
+      every { getDefaultCredentials() } throws
+        AssertionError("getDefaultCredentials must not be called in gateway mode")
+      every { validateSecurityContext(any(), any(), any()) } answers
+        {
+          validatedSecurityArgs = Triple(firstArg(), secondArg(), thirdArg())
+        }
+
+      val client =
+        Client(
+          enterprise = true,
+          httpOptions =
+            HttpOptions(
+              baseUrl = "https://gateway.example.com/live?model=gemini-3.8-live",
+              headers = mapOf("Authorization" to "Bearer gateway-token"),
+            ),
+          environment = mockEnvironment,
+        )
+
+      assertTrue(client.enterprise)
+      assertTrue(client.httpClient.isGatewayMode)
+      assertNull(client.apiKey)
+      assertNull(client.project)
+      assertNull(client.location)
+      assertNull(client.httpClient.credentials)
+      assertEquals(Triple(false, false, true), validatedSecurityArgs)
+    } finally {
+      every { validateSecurityContext(any(), any(), any()) } returns Unit
+      unmockkStatic("com.google.genai.kotlin.GoogleCredentialsKt")
+    }
+  }
+
+  @Test
+  fun testEnterpriseClientInitialization_customBaseUrlWithEnvLocationOnly_enablesGatewayMode() {
+    clearEnv()
+    setEnv("GOOGLE_CLOUD_LOCATION", LOCATION)
+
+    val client =
+      Client(
+        enterprise = true,
+        httpOptions = HttpOptions(baseUrl = "https://gateway.example.com/live"),
+        environment = mockEnvironment,
+      )
+
+    assertTrue(client.httpClient.isGatewayMode)
+    assertNull(client.project)
+    assertNull(client.location)
+    assertNull(client.apiKey)
+  }
+
+  @Test
+  fun testEnterpriseClientInitialization_customBaseUrlWithEnvAuth_staysStandardMode() {
+    clearEnv()
+    setEnv("GOOGLE_CLOUD_PROJECT", PROJECT)
+    setEnv("GOOGLE_CLOUD_LOCATION", LOCATION)
+    mockkStatic("com.google.genai.kotlin.GoogleCredentialsKt")
+    try {
+      every { getDefaultCredentials() } returns MOCK_CREDENTIALS
+
+      val envProjectClient =
+        Client(
+          enterprise = true,
+          httpOptions = HttpOptions(baseUrl = "https://proxy.example.com"),
+          environment = mockEnvironment,
+        )
+
+      assertFalse(envProjectClient.httpClient.isGatewayMode)
+      assertEquals(PROJECT, envProjectClient.project)
+      assertEquals(LOCATION, envProjectClient.location)
+      assertEquals(MOCK_CREDENTIALS, envProjectClient.httpClient.credentials)
+    } finally {
+      unmockkStatic("com.google.genai.kotlin.GoogleCredentialsKt")
+    }
+
+    clearEnv()
+    setEnv("GOOGLE_API_KEY", API_KEY)
+    val envKeyClient =
+      Client(
+        enterprise = true,
+        httpOptions = HttpOptions(baseUrl = "https://proxy.example.com"),
+        environment = mockEnvironment,
+      )
+
+    assertFalse(envKeyClient.httpClient.isGatewayMode)
+    assertEquals(API_KEY, envKeyClient.apiKey)
+    assertEquals("global", envKeyClient.location)
+  }
+
+  @Test
+  fun testEnterpriseClientInitialization_customBaseUrlWithExplicitProjectOnly_staysStandardMode() {
+    clearEnv()
+    mockkStatic("com.google.genai.kotlin.GoogleCredentialsKt")
+    try {
+      every { getDefaultCredentials() } returns MOCK_CREDENTIALS
+
+      val client =
+        Client(
+          project = PROJECT,
+          enterprise = true,
+          httpOptions = HttpOptions(baseUrl = "https://proxy.example.com"),
+          environment = mockEnvironment,
+        )
+
+      assertFalse(client.httpClient.isGatewayMode)
+      assertEquals(PROJECT, client.project)
+      assertEquals("global", client.location)
+      assertEquals(MOCK_CREDENTIALS, client.httpClient.credentials)
+    } finally {
+      unmockkStatic("com.google.genai.kotlin.GoogleCredentialsKt")
+    }
+  }
+
+  @Test
+  fun testClientInitialization_customBaseUrlRejectedCases_throwIllegalArgumentException() {
+    clearEnv()
+
+    // Googleapis hosts (including mixed case and trailing FQDN dot) still require auth.
+    for (googleBaseUrl in
+      listOf(
+        "https://aiplatform.googleapis.com",
+        "https://AIPLATFORM.GOOGLEAPIS.COM",
+        "https://aiplatform.googleapis.com.",
+        "https://googleapis.com",
+      )) {
+      assertFailsWith<IllegalArgumentException>("baseUrl=$googleBaseUrl") {
+        Client(
+          enterprise = true,
+          httpOptions = HttpOptions(baseUrl = googleBaseUrl),
+          environment = mockEnvironment,
+        )
+      }
+    }
+
+    // Blank baseUrl still requires auth.
+    assertFailsWith<IllegalArgumentException> {
+      Client(
+        enterprise = true,
+        httpOptions = HttpOptions(baseUrl = "   "),
+        environment = mockEnvironment,
+      )
+    }
+
+    // Explicit location or credentials without project still throws instead of dropping them.
+    assertFailsWith<IllegalArgumentException> {
+      Client(
+        location = LOCATION,
+        enterprise = true,
+        httpOptions = HttpOptions(baseUrl = "https://gateway.example.com"),
+        environment = mockEnvironment,
+      )
+    }
+    assertFailsWith<IllegalArgumentException> {
+      Client(
+        credentials = MOCK_CREDENTIALS,
+        enterprise = true,
+        httpOptions = HttpOptions(baseUrl = "https://gateway.example.com"),
+        environment = mockEnvironment,
+      )
+    }
+
+    // Gemini Developer API does not enable auth-less gateway mode.
+    assertFailsWith<IllegalArgumentException> {
+      Client(
+        enterprise = false,
+        httpOptions = HttpOptions(baseUrl = "https://gateway.example.com"),
+        environment = mockEnvironment,
+      )
+    }
+
+    // Malformed / scheme-less baseUrl must not slip into gateway mode.
+    assertFailsWith<IllegalArgumentException> {
+      Client(
+        enterprise = true,
+        httpOptions = HttpOptions(baseUrl = "aiplatform.googleapis.com:443"),
+        environment = mockEnvironment,
+      )
+    }
   }
 }

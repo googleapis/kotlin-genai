@@ -20,6 +20,10 @@ package com.google.genai.kotlin
  * JVM environments are generally considered secure (server-side). No additional validation is
  * required.
  */
-internal actual fun validateSecurityContext(hasApiKey: Boolean, hasCredentials: Boolean) {
+internal actual fun validateSecurityContext(
+  hasApiKey: Boolean,
+  hasCredentials: Boolean,
+  isGatewayMode: Boolean,
+) {
   // Do nothing
 }

@@ -20,4 +20,8 @@ package com.google.genai.kotlin
  * Validates the security context when initializing the Client. On Android, this enforces that
  * developers acknowledge the risk of embedding API keys or credentials.
  */
-internal expect fun validateSecurityContext(hasApiKey: Boolean, hasCredentials: Boolean)
+internal expect fun validateSecurityContext(
+  hasApiKey: Boolean,
+  hasCredentials: Boolean,
+  isGatewayMode: Boolean = false,
+)

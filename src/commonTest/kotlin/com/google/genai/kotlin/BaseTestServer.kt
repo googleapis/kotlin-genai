@@ -46,7 +46,7 @@ open class BaseTestServer {
   fun setUp() {
     try {
       mockkStatic("com.google.genai.kotlin.SecurityContextKt")
-      every { validateSecurityContext(any(), any()) } returns Unit
+      every { validateSecurityContext(any(), any(), any()) } returns Unit
     } catch (_: Throwable) {
       // Ignore if static mocking is unsupported on current platform/runtime
     }

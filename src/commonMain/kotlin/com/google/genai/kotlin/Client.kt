@@ -168,7 +168,20 @@ internal constructor(
       }
     }
 
-    if (useEnterprise && resolvedLocation == null) {
+    val customBaseUrl = resolvedHttpOptions?.baseUrl?.takeIf { it.isNotBlank() }
+    val isGatewayMode =
+      useEnterprise &&
+        customBaseUrl != null &&
+        resolvedProject == null &&
+        resolvedApiKey == null &&
+        !hasCredentials &&
+        !hasLocation &&
+        !isGoogleApisHost(parseValidatedBaseUrl(customBaseUrl))
+    if (isGatewayMode) {
+      resolvedLocation = null
+    }
+
+    if (useEnterprise && resolvedLocation == null && !isGatewayMode) {
       resolvedLocation = "global"
     }
 
@@ -176,7 +189,7 @@ internal constructor(
       throw IllegalArgumentException("For Gemini APIs, API key must be set.")
     }
 
-    if (useEnterprise && resolvedProject == null && resolvedApiKey == null) {
+    if (useEnterprise && resolvedProject == null && resolvedApiKey == null && !isGatewayMode) {
       throw IllegalArgumentException(
         "For Gemini Enterprise Agent Platform APIs, either project or API key must be set."
       )
@@ -203,6 +216,7 @@ internal constructor(
         httpOptions = resolvedHttpOptions,
         engine = suppliedEngine,
         proxyOptions = clientOptions?.proxyOptions,
+        isGatewayMode = isGatewayMode,
       )
 
     this.apiKey = resolvedApiKey
@@ -211,7 +225,7 @@ internal constructor(
     this.enterprise = useEnterprise
     this.isDefaultApiVersion = httpOptions?.apiVersion == null && envApiVersion == null
 
-    validateSecurityContext(resolvedApiKey != null, resolvedCredentials != null)
+    validateSecurityContext(resolvedApiKey != null, resolvedCredentials != null, isGatewayMode)
   }
 
   /** Service for interacting with Models API. */

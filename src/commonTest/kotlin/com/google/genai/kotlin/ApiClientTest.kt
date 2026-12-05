@@ -26,6 +26,7 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
@@ -868,5 +869,84 @@ class ApiClientTest {
     )
     assertEquals("Token auth_tokens/test-token", capturedRequest!!.headers["Authorization"])
     assertEquals(null, capturedRequest!!.headers["x-goog-api-key"])
+  }
+
+  @Test
+  fun testBuildWebSocketUrl_gatewayMode_usesFullUrlWithoutStandardPath() {
+    val cases =
+      listOf(
+        "https://gateway.example.com/live?model=gemini-3.8-live" to
+          "wss://gateway.example.com/live?model=gemini-3.8-live",
+        "http://localhost:8080/live?model=gemini-3.8-live" to
+          "ws://localhost:8080/live?model=gemini-3.8-live",
+        "ws://localhost:8080/live?model=gemini-3.8-live" to
+          "ws://localhost:8080/live?model=gemini-3.8-live",
+        "wss://gateway.example.com:8443/custom/path?model=gemini-3.8-live&foo=bar" to
+          "wss://gateway.example.com:8443/custom/path?model=gemini-3.8-live&foo=bar",
+        "https://gateway.example.com/live?model=gemini-3.8-live#frag" to
+          "wss://gateway.example.com/live?model=gemini-3.8-live",
+      )
+
+    for ((baseUrl, expected) in cases) {
+      ApiClient(
+          enterprise = true,
+          httpOptions = HttpOptions(baseUrl = baseUrl),
+          isGatewayMode = true,
+        )
+        .use { client -> assertEquals(expected, client.buildWebSocketUrl(), "baseUrl=$baseUrl") }
+    }
+
+    // Per-call LiveConnectConfig.httpOptions.baseUrl overrides the client baseUrl in gateway mode.
+    ApiClient(
+        enterprise = true,
+        httpOptions = HttpOptions(baseUrl = "https://gateway.example.com"),
+        isGatewayMode = true,
+      )
+      .use { client ->
+        assertEquals(
+          "wss://gateway.example.com/live?model=gemini-3.8-live",
+          client.buildWebSocketUrl(
+            HttpOptions(baseUrl = "https://gateway.example.com/live?model=gemini-3.8-live")
+          ),
+        )
+      }
+  }
+
+  @Test
+  fun testOpenWebSocketSession_gatewayMode_sendsFullUrlAndCustomAuthHeaders() = runTest {
+    var capturedRequest: HttpRequestData? = null
+    val engine = createMockEngine { capturedRequest = it }
+
+    ApiClient(
+        enterprise = true,
+        httpOptions =
+          HttpOptions(
+            baseUrl = "https://gateway.example.com/live?model=gemini-3.8-live",
+            headers =
+              mapOf("Authorization" to "Bearer gateway-token", "X-Custom-Header" to "custom-val"),
+          ),
+        engine = engine,
+        isGatewayMode = true,
+      )
+      .use { client -> assertFailsWith<WebSocketException> { client.openWebSocketSession() } }
+
+    assertNotNull(capturedRequest)
+    assertEquals("wss", capturedRequest!!.url.protocol.name)
+    assertEquals("gateway.example.com", capturedRequest!!.url.host)
+    assertEquals("/live", capturedRequest!!.url.encodedPath)
+    assertEquals("gemini-3.8-live", capturedRequest!!.url.parameters["model"])
+    assertEquals("Bearer gateway-token", capturedRequest!!.headers["Authorization"])
+    assertEquals("custom-val", capturedRequest!!.headers["X-Custom-Header"])
+    assertNull(capturedRequest!!.headers["x-goog-api-key"])
+  }
+
+  @Test
+  fun testIsGoogleApisHost_handlesCaseAndTrailingDot() {
+    assertTrue(isGoogleApisHost(Url("https://googleapis.com")))
+    assertTrue(isGoogleApisHost(Url("https://aiplatform.googleapis.com")))
+    assertTrue(isGoogleApisHost(Url("https://AIPLATFORM.GOOGLEAPIS.COM")))
+    assertTrue(isGoogleApisHost(Url("https://aiplatform.googleapis.com.")))
+    assertFalse(isGoogleApisHost(Url("https://my-googleapis.com")))
+    assertFalse(isGoogleApisHost(Url("https://gateway.example.com")))
   }
 }

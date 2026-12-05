@@ -16,8 +16,12 @@
 
 package com.google.genai.kotlin
 
-internal actual fun validateSecurityContext(hasApiKey: Boolean, hasCredentials: Boolean) {
-  if (hasApiKey || hasCredentials) {
+internal actual fun validateSecurityContext(
+  hasApiKey: Boolean,
+  hasCredentials: Boolean,
+  isGatewayMode: Boolean,
+) {
+  if (hasApiKey || hasCredentials || isGatewayMode) {
     throw IllegalStateException(
       "SECURITY FATAL: Initializing the Client with an API Key or Credentials on Android is " +
         "blocked to prevent credential leaks. For mobile applications, please use Firebase AI "

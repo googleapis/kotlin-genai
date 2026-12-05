@@ -100,6 +100,7 @@ internal class ApiClient(
   internal val httpOptions: HttpOptions? = null,
   engine: HttpClientEngine? = null,
   proxyOptions: ProxyOptions? = null,
+  internal val isGatewayMode: Boolean = false,
 ) : AutoCloseable {
 
   // Ktor does not take ownership of an engine handed to HttpClient(engine), so closing the clients
@@ -419,6 +420,9 @@ internal class ApiClient(
     }
 
     val wsBaseUrl = normalizeWebSocketBaseUrl(baseUrl.trim(), parsedBaseUrl.protocol.name)
+    if (isGatewayMode) {
+      return wsBaseUrl
+    }
     val wsPath =
       if (enterprise) {
         val version = mergedOptions.apiVersion ?: "v1beta1"
@@ -451,14 +455,8 @@ internal class ApiClient(
       val baseUrlStr = mergedOptions.baseUrl
       if (baseUrlStr != null) {
         val baseUrl = Url(baseUrlStr)
-        // Rewrite scheme, host, and port if baseUrl is custom (e.g. not googleapis.com or contains
-        // localhost). The leading dot matters: without it a caller's own "my-googleapis.com"
-        // reads as a Google host and their absolute URLs bypass the base URL they configured.
-        val isCustomBaseUrl =
-          !baseUrl.host.endsWith(".googleapis.com") ||
-            baseUrl.host == "localhost" ||
-            baseUrl.host == "127.0.0.1"
-        if (isCustomBaseUrl) {
+        // Rewrite scheme, host, and port if baseUrl is custom (not a googleapis.com host).
+        if (!isGoogleApisHost(baseUrl)) {
           builder.protocol = baseUrl.protocol
           builder.host = baseUrl.host
           builder.port = baseUrl.port
@@ -557,6 +555,11 @@ internal fun parseValidatedBaseUrl(baseUrl: String): Url {
     // Do not chain URLDecodeException because its message includes the raw undecoded value.
     throw IllegalArgumentException("Invalid baseUrl '$redactedUrl': invalid percent-encoding.")
   }
+}
+
+internal fun isGoogleApisHost(url: Url): Boolean {
+  val normalizedHost = url.host.trimEnd('.').lowercase()
+  return normalizedHost == "googleapis.com" || normalizedHost.endsWith(".googleapis.com")
 }
 
 private fun findValidSchemeEnd(url: String): Int {
