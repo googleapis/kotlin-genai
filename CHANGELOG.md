@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.5.0](https://github.com/googleapis/kotlin-genai/compare/v2.4.0...v2.5.0) (2026-12-05)
+
+
+### Features
+
+* retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([6a2545f](https://github.com/googleapis/kotlin-genai/commit/6a2545f475b367b934ae91eef2012356f6ce719a))
+* support custom API gateway base URLs for Gemini platform Live sessions ([e58dead](https://github.com/googleapis/kotlin-genai/commit/e58deadfc5e311ed3a3e3782d1a2f1aa4b541fff))
+
+
+### Bug Fixes
+
+* expose service_tier on GenerateContentResponseUsageMetadata ([c4d1f9b](https://github.com/googleapis/kotlin-genai/commit/c4d1f9be4062a9d022394b9d5ef26758ee389c5b))
+* preserve Candidate.finishMessage in Gemini Developer API responses ([22da184](https://github.com/googleapis/kotlin-genai/commit/22da184b3ef12d898a26b3382c6ac9b6708590ef))
+* send audioStreamEnd to the Gemini platform API in LiveSession.sendRealtimeInput ([0302eb7](https://github.com/googleapis/kotlin-genai/commit/0302eb7eeffe27cf132c5447aee2900f920b99db))
+
 ## [2.4.0](https://github.com/googleapis/kotlin-genai/compare/v2.3.0...v2.4.0) (2026-12-02)
 
 
