@@ -702,6 +702,14 @@ internal object TokensConverters {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
+      )
+    }
+
     return toObject
   }
 

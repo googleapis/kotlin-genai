@@ -2111,6 +2111,14 @@ internal object LiveConverters {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
+      )
+    }
+
     return toObject
   }
 
@@ -2281,6 +2289,14 @@ internal object LiveConverters {
         toObject,
         arrayOf("audioMetadata"),
         Common.getValueByPath(fromObject, arrayOf("audioMetadata")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
       )
     }
 

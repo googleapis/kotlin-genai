@@ -135,4 +135,10 @@ data class Part(
    * inline_data or file_data.
    */
   val audioMetadata: AudioMetadata? = null,
+
+  /**
+   * Optional. Metadata describing how the model uses an input image. Only valid on parts that
+   * contain an image.
+   */
+  val imageMetadata: ImageMetadata? = null,
 )

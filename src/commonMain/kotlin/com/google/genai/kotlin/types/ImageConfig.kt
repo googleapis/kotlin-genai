@@ -25,14 +25,17 @@ import kotlinx.serialization.Serializable
 data class ImageConfig(
 
   /**
-   * Aspect ratio of the generated images. Supported values are "1:1", "2:3", "3:2", "3:4", "4:3",
-   * "9:16", "16:9", and "21:9".
+   * Aspect ratio of the generated images. Supported values depend on the model and include "1:1",
+   * "1:4", "4:1", "1:8", "8:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", and
+   * "21:9". Cannot be specified when `image_size` is set to custom pixel dimensions.
    */
   val aspectRatio: String? = null,
 
   /**
-   * Optional. Specifies the size of generated images. Supported values are `1K`, `2K`, `4K`. If not
-   * specified, the model will use default value `1K`.
+   * Optional. Specifies the size of generated images. Supported values depend on the model and
+   * include `512`, `1K`, `2K`, `4K`, `8K`, or custom pixel dimensions in `<width>x<height>` format
+   * (for example, `1024x1024`). Custom pixel dimensions cannot be combined with `aspect_ratio`. If
+   * not specified, the model uses its default size.
    */
   val imageSize: String? = null,
 
@@ -63,4 +66,13 @@ data class ImageConfig(
    * API.
    */
   val imageOutputOptions: ImageConfigImageOutputOptions? = null,
+
+  /** Optional. Background transparency mode for generated images. */
+  val background: Background? = null,
+
+  /**
+   * Optional. Optional image task. If not set, the model decides what to do from the prompt and
+   * input images.
+   */
+  val task: ImageTask? = null,
 )

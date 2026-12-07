@@ -2582,6 +2582,22 @@ class Models internal constructor(internal val apiClient: ApiClient) {
       throw IllegalArgumentException("imageOutputOptions parameter is not supported in Gemini API.")
     }
 
+    Common.getValueByPath(fromObject, arrayOf("background"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("background"),
+        Common.getValueByPath(fromObject, arrayOf("background")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("task"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("task"),
+        Common.getValueByPath(fromObject, arrayOf("task")),
+      )
+    }
+
     return toObject
   }
 
@@ -2645,6 +2661,22 @@ class Models internal constructor(internal val apiClient: ApiClient) {
         toObject,
         arrayOf("imageOutputOptions"),
         Common.getValueByPath(fromObject, arrayOf("imageOutputOptions")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("background"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("background"),
+        Common.getValueByPath(fromObject, arrayOf("background")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("task"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("task"),
+        Common.getValueByPath(fromObject, arrayOf("task")),
       )
     }
 
@@ -3276,6 +3308,14 @@ class Models internal constructor(internal val apiClient: ApiClient) {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
+      )
+    }
+
     return toObject
   }
 
@@ -3449,6 +3489,14 @@ class Models internal constructor(internal val apiClient: ApiClient) {
         toObject,
         arrayOf("audioMetadata"),
         Common.getValueByPath(fromObject, arrayOf("audioMetadata")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
       )
     }
 

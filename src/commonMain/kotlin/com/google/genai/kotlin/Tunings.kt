@@ -1619,6 +1619,14 @@ class Tunings internal constructor(internal val apiClient: ApiClient) {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
+      )
+    }
+
     return toObject
   }
 

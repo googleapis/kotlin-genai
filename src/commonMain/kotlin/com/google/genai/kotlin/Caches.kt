@@ -970,6 +970,14 @@ class Caches internal constructor(internal val apiClient: ApiClient) {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
+      )
+    }
+
     return toObject
   }
 
@@ -1140,6 +1148,14 @@ class Caches internal constructor(internal val apiClient: ApiClient) {
         toObject,
         arrayOf("audioMetadata"),
         Common.getValueByPath(fromObject, arrayOf("audioMetadata")),
+      )
+    }
+
+    Common.getValueByPath(fromObject, arrayOf("imageMetadata"))?.let { node ->
+      Common.setValueByPath(
+        toObject,
+        arrayOf("imageMetadata"),
+        Common.getValueByPath(fromObject, arrayOf("imageMetadata")),
       )
     }
 
