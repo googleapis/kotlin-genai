@@ -6,7 +6,7 @@
 ### Features
 
 * Add `ImageConfig.background`, `ImageConfig.task` and `Part.image_metadata` ([48186d4](https://github.com/googleapis/kotlin-genai/commit/48186d4e20b4847734413afb4492c0e0eae59c0f))
-* retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([6a2545f](https://github.com/googleapis/kotlin-genai/commit/6a2545f475b367b934ae91eef2012356f6ce719a))
+* retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried (this feature will be ready after Jan 15 2027) ([6a2545f](https://github.com/googleapis/kotlin-genai/commit/6a2545f475b367b934ae91eef2012356f6ce719a))
 * support custom API gateway base URLs for Gemini platform Live sessions ([e58dead](https://github.com/googleapis/kotlin-genai/commit/e58deadfc5e311ed3a3e3782d1a2f1aa4b541fff))
 
 
