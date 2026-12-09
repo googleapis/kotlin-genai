@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.6.0](https://github.com/googleapis/kotlin-genai/compare/v2.5.0...v2.6.0) (2026-12-09)
+
+
+### Features
+
+* expose cache_control on GenerateContentConfig ([1d7d876](https://github.com/googleapis/kotlin-genai/commit/1d7d8762ac4b4736d86839118ce7e8f61b726f59))
+* update discovery doc ([6cc1b34](https://github.com/googleapis/kotlin-genai/commit/6cc1b34f8a6c2c68dd4e505af1e0ccac00ad6c4c))
+
+
+### Documentation
+
+* update AutomaticActivityDetection.prefix_padding_ms docstring ([e42d6a3](https://github.com/googleapis/kotlin-genai/commit/e42d6a3e6be04b8eabd3620dfa774c27df462986))
+
 ## [2.5.0](https://github.com/googleapis/kotlin-genai/compare/v2.4.0...v2.5.0) (2026-12-07)
 
 
