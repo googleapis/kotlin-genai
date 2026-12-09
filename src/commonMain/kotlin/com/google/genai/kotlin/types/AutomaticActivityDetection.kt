@@ -37,9 +37,10 @@ data class AutomaticActivityDetection(
   val endOfSpeechSensitivity: EndSensitivity? = null,
 
   /**
-   * The required duration of detected speech before start-of-speech is committed. The lower this
-   * value the more sensitive the start-of-speech detection is and the shorter speech can be
-   * recognized. However, this also increases the probability of false positives.
+   * The duration of audio in milliseconds to include before speech is detected. This look-back
+   * ensures the model captures the full onset of speech, including the first syllable, which may
+   * start before voice activity detection triggers. A smaller value may cause the beginning of
+   * words to be clipped.
    */
   val prefixPaddingMs: Int? = null,
 
