@@ -22,8 +22,9 @@ import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
 /**
- * How the model processes this part's media for understanding. Only meaningful for video parts
- * (`inline_data` or `file_data` with video mime). Non-video parts ignore this field.
+ * The strategy used by the model to process this part's media. This field is only meaningful for
+ * video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this
+ * field.
  */
 @Serializable
 @JvmInline
@@ -32,13 +33,19 @@ value class MediaProcessing(val value: String) {
 
   companion object {
 
-    /** Defaults to model-specific processing. */
+    /** Default value. The model uses its specific default processing strategy. */
     val MEDIA_PROCESSING_UNSPECIFIED = MediaProcessing("MEDIA_PROCESSING_UNSPECIFIED")
 
-    /** Fixed-rate frame extraction. All frames placed in context. */
+    /**
+     * Fixed-rate frame extraction. The model extracts frames at a fixed rate and places all of them
+     * into the context.
+     */
     val STATIC = MediaProcessing("STATIC")
 
-    /** Model-driven dynamic navigation. Recommended for most use cases. */
+    /**
+     * Model-driven dynamic navigation. The model dynamically navigates the media. This is
+     * recommended for most use cases.
+     */
     val AGENTIC = MediaProcessing("AGENTIC")
   }
 }
