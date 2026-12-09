@@ -1673,6 +1673,14 @@ class Models internal constructor(internal val apiClient: ApiClient) {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("cacheControl"))?.let { node ->
+      Common.setValueByPath(
+        parentObject,
+        arrayOf("cacheControl"),
+        Common.getValueByPath(fromObject, arrayOf("cacheControl")),
+      )
+    }
+
     return toObject
   }
 
@@ -1981,6 +1989,12 @@ class Models internal constructor(internal val apiClient: ApiClient) {
     if (!Common.isZero(Common.getValueByPath(fromObject, arrayOf("store")))) {
       throw IllegalArgumentException(
         "store parameter is not supported in Gemini Enterprise Agent Platform."
+      )
+    }
+
+    if (!Common.isZero(Common.getValueByPath(fromObject, arrayOf("cacheControl")))) {
+      throw IllegalArgumentException(
+        "cacheControl parameter is not supported in Gemini Enterprise Agent Platform."
       )
     }
 

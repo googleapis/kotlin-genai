@@ -223,4 +223,11 @@ data class GenerateContentConfig(
    * project-level logging config. This field is not supported in Gemini platform.
    */
   val store: Boolean? = null,
+
+  /**
+   * Request-level prefix caching controls. When omitted, the project or platform default applies.
+   * Cannot be combined with `cached_content` unless `mode` is `OFF`. This field is not supported in
+   * Gemini platform.
+   */
+  val cacheControl: RequestCacheControl? = null,
 )

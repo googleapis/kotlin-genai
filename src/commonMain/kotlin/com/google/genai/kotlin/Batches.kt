@@ -1570,6 +1570,14 @@ class Batches internal constructor(internal val apiClient: ApiClient) {
       )
     }
 
+    Common.getValueByPath(fromObject, arrayOf("cacheControl"))?.let { node ->
+      Common.setValueByPath(
+        parentObject,
+        arrayOf("cacheControl"),
+        Common.getValueByPath(fromObject, arrayOf("cacheControl")),
+      )
+    }
+
     return toObject
   }
 
