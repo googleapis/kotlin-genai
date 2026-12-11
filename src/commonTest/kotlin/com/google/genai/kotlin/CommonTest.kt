@@ -216,6 +216,83 @@ class CommonTest {
   }
 
   @Test
+  fun testFormatMap_validResourcePaths() {
+    val validValues =
+      listOf(
+        "models/gemini-2.5-flash",
+        "projects/p/locations/l/cachedContents/123",
+        "publishers/google/models/textembedding-gecko@003",
+        "fileSearchStores/store-1/media/genai-api/blobref/global::0000:0001::abcd",
+        "team..gemini-3.1-pro",
+        "a\$1",
+      )
+    for (value in validValues) {
+      assertEquals(
+        "$value:generateContent",
+        Common.formatMap("{name}:generateContent", mapOf("name" to value)),
+      )
+    }
+  }
+
+  @Test
+  fun testFormatMap_preservesUnmatchedApiVersionPlaceholder() {
+    assertEquals(
+      "upload/{api_version}/fileSearchStores/store-1:uploadToFileSearchStore",
+      Common.formatMap(
+        "upload/{api_version}/{file_search_store_name}:uploadToFileSearchStore",
+        mapOf("file_search_store_name" to "fileSearchStores/store-1"),
+      ),
+    )
+  }
+
+  @Test
+  fun testFormatMap_rejectsPathTraversalAndInjection() {
+    val invalidValues =
+      listOf(
+        "../models",
+        "a/../b",
+        "a/..",
+        "..",
+        ".",
+        "./a",
+        "a/.",
+        "..;foo/models",
+        "a/..;v=1/b",
+        "..\\models",
+        ".\\",
+        ".. ",
+        "x/.. ",
+        " ",
+        ".\t.",
+        "a\r\nb",
+        "a\u0000b",
+        "%2e%2e/models",
+        "%2E%2E/models",
+        ".%2e/models",
+        "%2e./models",
+        "%2e",
+        "..%2fmodels",
+        "..%2Fmodels",
+        "..%5cmodels",
+        "%252e%252e/models",
+        "abc?foo=bar",
+        "abc#frag",
+        "abc&foo=bar",
+        "abc%3fbar",
+        "abc%23bar",
+        "abc%00",
+        "{api_version}",
+        "upload/{api_version}/files",
+        "a{b}c",
+      )
+    for (invalid in invalidValues) {
+      assertFailsWith<IllegalArgumentException>("Expected rejection for input: $invalid") {
+        Common.formatMap("files/{file}", mapOf("file" to invalid))
+      }
+    }
+  }
+
+  @Test
   fun testIsZero_null() {
     assertTrue(Common.isZero(null))
   }

@@ -292,6 +292,38 @@ internal object Common {
     }
   }
 
+  fun validateUrlPathParameter(paramName: String, value: String?) {
+    if (value == null) return
+    for (c in value) {
+      if (c.code <= 0x20 || c.code == 0x7f || c == '?' || c == '#' || c == '&' || c == '\\' || c == '{' || c == '}') {
+        throw IllegalArgumentException(
+          "Invalid URL path parameter '$paramName': contains disallowed character."
+        )
+      }
+    }
+    val lower = value.lowercase()
+    if (
+      "%2f" in lower ||
+        "%5c" in lower ||
+        "%3f" in lower ||
+        "%23" in lower ||
+        "%00" in lower ||
+        "%25" in lower
+    ) {
+      throw IllegalArgumentException(
+        "Invalid URL path parameter '$paramName': contains disallowed percent-encoded sequence."
+      )
+    }
+    for (segment in lower.split('/')) {
+      val baseSegment = segment.substringBefore(';').replace("%2e", ".")
+      if (baseSegment == "." || baseSegment == "..") {
+        throw IllegalArgumentException(
+          "Invalid URL path parameter '$paramName': path traversal is not allowed."
+        )
+      }
+    }
+  }
+
   /**
    * Formats a template with a map of data.
    *
@@ -305,7 +337,9 @@ internal object Common {
     for ((key, value) in data) {
       val placeholder = "{$key}"
       if (formattedTemplate.contains(placeholder)) {
-        formattedTemplate = formattedTemplate.replace(placeholder, value.toString())
+        val strValue = value.toString()
+        validateUrlPathParameter(key, strValue)
+        formattedTemplate = formattedTemplate.replace(placeholder, strValue)
       }
     }
     return formattedTemplate

@@ -360,4 +360,36 @@ class TransformerTest {
       Transformers.tFileName("https://generativelanguage.googleapis.com/v1beta/files/!!!")
     }
   }
+
+  @Test
+  fun testTFileName_rejectsPathTraversalAndInjection() {
+    val invalidNames =
+      listOf(
+        "",
+        "files/",
+        "../models",
+        "files/../models",
+        "files/a/b",
+        "a/b",
+        "..",
+        ".",
+        "..;x",
+        "abc?foo=bar",
+        "abc#frag",
+        "abc&foo=bar",
+        "abc%2fdef",
+        "abc%252e",
+        "abc:download",
+        ".. ",
+        "a\rb",
+      )
+    for (invalid in invalidNames) {
+      assertFailsWith<IllegalArgumentException>("Expected rejection for file name: $invalid") {
+        Transformers.tFileName(invalid)
+      }
+    }
+    assertFailsWith<IllegalArgumentException> {
+      Transformers.tFileName(com.google.genai.kotlin.types.File(name = "files/../models"))
+    }
+  }
 }

@@ -281,6 +281,15 @@ internal object Transformers {
     } else if (name.startsWith("files/")) {
       name = name.substringAfter("files/")
     }
+
+    if (name.isEmpty()) {
+      throw IllegalArgumentException("Invalid file name: $name")
+    }
+    Common.validateUrlPathParameter("file", name)
+    if ('/' in name || '%' in name || ':' in name) {
+      throw IllegalArgumentException("Invalid file name: $name")
+    }
+
     return name
   }
 
