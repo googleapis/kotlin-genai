@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1](https://github.com/googleapis/kotlin-genai/compare/v2.6.0...v2.6.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* validate URL path parameters in template formatting, Files, and downloadMedia ([d449764](https://github.com/googleapis/kotlin-genai/commit/d4497647c91b60d14bf204e3feadc986c46d15b7))
+
 ## [2.6.0](https://github.com/googleapis/kotlin-genai/compare/v2.5.0...v2.6.0) (2026-12-09)
 
 
