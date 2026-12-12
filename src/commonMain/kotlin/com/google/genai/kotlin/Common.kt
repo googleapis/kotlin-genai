@@ -26,7 +26,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 
 /** Common utility methods for the GenAI SDK. */
@@ -413,25 +412,56 @@ internal object Common {
         if (element.isString) {
           element.content
         } else {
-          // Fallback parsing for primitives (booleans and numbers)
-          element.booleanOrNull
-            ?: element.intOrNull
-            ?: element.longOrNull
-            ?: element.doubleOrNull
-            ?: element.content
+          val content = element.content
+          if (hasLeadingDecimal(content)) {
+            content.toDoubleOrNull() ?: content
+          } else {
+            element.booleanOrNull
+              ?: element.longOrNull?.let {
+                if (it in Int.MIN_VALUE..Int.MAX_VALUE) it.toInt() else it
+              }
+              ?: element.doubleOrNull
+              ?: content
+          }
         }
       }
       is JsonArray -> {
-        element.map { jsonElementToAny(it) }.toMutableList()
+        val list = ArrayList<Any?>(element.size)
+        for (item in element) {
+          list.add(jsonElementToAny(item))
+        }
+        list
       }
       is JsonObject -> {
-        val map = mutableMapOf<String, Any?>()
+        val map = LinkedHashMap<String, Any?>(element.size * 2)
         for ((key, value) in element) {
           map[key] = jsonElementToAny(value)
         }
         map
       }
     }
+  }
+
+  /**
+   * Returns whether [s] starts with an optional `-`, ASCII digits, and `.`.
+   *
+   * Safe to bypass `intOrNull`/`longOrNull` and parse directly with `toDoubleOrNull` because the
+   * kotlinx-serialization lexer rejects `.`, so `Int`/`Long` parsing can never succeed on these
+   * tokens. Exponent-only tokens (`1e5`, `10e-1`) are deliberately not fast-pathed because the
+   * lexer turns them into `Int`/`Long`, which we must preserve. Anything with a non-digit before
+   * `.` stays on the fallback so delimiter-containing unquoted tokens keep their fallback result
+   * types.
+   */
+  internal fun hasLeadingDecimal(s: String): Boolean {
+    if (s.isEmpty()) return false
+    var i = if (s[0] == '-') 1 else 0
+    while (i < s.length) {
+      val ch = s[i]
+      if (ch == '.') return true
+      if (ch !in '0'..'9') return false
+      i++
+    }
+    return false
   }
 }
 
