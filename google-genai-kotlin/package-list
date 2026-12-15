@@ -1563,6 +1563,7 @@ $dokka.location:com.google.genai.kotlin.types/MediaModality/toString/#/PointingT
 $dokka.location:com.google.genai.kotlin.types/MediaModality/value/#/PointingToDeclaration/google-genai-kotlin/com.google.genai.kotlin.types/-media-modality/value.html
 $dokka.location:com.google.genai.kotlin.types/MediaProcessing.Companion///PointingToDeclaration/google-genai-kotlin/com.google.genai.kotlin.types/-media-processing/-companion/index.html
 $dokka.location:com.google.genai.kotlin.types/MediaProcessing.Companion/AGENTIC/#/PointingToDeclaration/google-genai-kotlin/com.google.genai.kotlin.types/-media-processing/-companion/-a-g-e-n-t-i-c.html
+$dokka.location:com.google.genai.kotlin.types/MediaProcessing.Companion/AUTO/#/PointingToDeclaration/google-genai-kotlin/com.google.genai.kotlin.types/-media-processing/-companion/-a-u-t-o.html
 $dokka.location:com.google.genai.kotlin.types/MediaProcessing.Companion/MEDIA_PROCESSING_UNSPECIFIED/#/PointingToDeclaration/google-genai-kotlin/com.google.genai.kotlin.types/-media-processing/-companion/-m-e-d-i-a_-p-r-o-c-e-s-s-i-n-g_-u-n-s-p-e-c-i-f-i-e-d.html
 $dokka.location:com.google.genai.kotlin.types/MediaProcessing.Companion/STATIC/#/PointingToDeclaration/google-genai-kotlin/com.google.genai.kotlin.types/-media-processing/-companion/-s-t-a-t-i-c.html
 $dokka.location:com.google.genai.kotlin.types/MediaProcessing///PointingToDeclaration/google-genai-kotlin/com.google.genai.kotlin.types/-media-processing/index.html
