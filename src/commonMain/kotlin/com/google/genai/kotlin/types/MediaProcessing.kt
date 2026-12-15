@@ -47,5 +47,11 @@ value class MediaProcessing(val value: String) {
      * recommended for most use cases.
      */
     val AGENTIC = MediaProcessing("AGENTIC")
+
+    /**
+     * The server picks STATIC or AGENTIC for each video based on its duration. Short videos are
+     * processed statically and long videos agentically.
+     */
+    val AUTO = MediaProcessing("AUTO")
   }
 }
