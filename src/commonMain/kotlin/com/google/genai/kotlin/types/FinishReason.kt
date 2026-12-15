@@ -55,7 +55,7 @@ value class FinishReason(val value: String) {
 
     /**
      * The response candidate content was flagged for using an unsupported language. This enum value
-     * is not supported in Vertex AI.
+     * is not supported in Gemini platform.
      */
     val LANGUAGE = FinishReason("LANGUAGE")
 
@@ -109,7 +109,7 @@ value class FinishReason(val value: String) {
 
     /**
      * Request has at least one thought signature missing. This enum value is not supported in
-     * Vertex AI.
+     * Gemini platform.
      */
     val MISSING_THOUGHT_SIGNATURE = FinishReason("MISSING_THOUGHT_SIGNATURE")
 
@@ -117,13 +117,15 @@ value class FinishReason(val value: String) {
     val MALFORMED_RESPONSE = FinishReason("MALFORMED_RESPONSE")
 
     /**
-     * Request was filtered by an escalation rule. This enum value is not supported in Vertex AI.
+     * Request was filtered by an escalation rule. This enum value is not supported in Gemini
+     * platform.
      */
     val ESCALATION = FinishReason("ESCALATION")
 
     /**
      * Indicates that token generation stopped because the user account is limited or disabled due
-     * to Prohibited Use Policy (PUP) violations. This enum value is not supported in Vertex AI.
+     * to Prohibited Use Policy (PUP) violations. This enum value is not supported in Gemini
+     * platform.
      */
     val PUP_LIMITED_DISABLED = FinishReason("PUP_LIMITED_DISABLED")
 

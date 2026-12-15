@@ -20,7 +20,7 @@ package com.google.genai.kotlin.types
 
 import kotlinx.serialization.Serializable
 
-/** A list of string values. This data type is not supported in Vertex AI. */
+/** A list of string values. This data type is not supported in Gemini platform. */
 @Serializable
 data class GroundingChunkStringList(
 

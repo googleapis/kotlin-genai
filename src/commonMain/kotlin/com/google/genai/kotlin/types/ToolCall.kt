@@ -42,6 +42,8 @@ data class ToolCall(
   /** Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2" , ...} */
   val args: Map<String, JsonElement>? = null,
 
-  /** Optional. The name of the tool that was called. This field is not supported in Vertex AI. */
+  /**
+   * Optional. The name of the tool that was called. This field is not supported in Gemini platform.
+   */
   val toolName: String? = null,
 )

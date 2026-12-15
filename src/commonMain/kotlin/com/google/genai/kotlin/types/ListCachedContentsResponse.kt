@@ -20,14 +20,17 @@ package com.google.genai.kotlin.types
 
 import kotlinx.serialization.Serializable
 
-/**  */
+/** Response for caches.list method. */
 @Serializable
 data class ListCachedContentsResponse(
 
   /** Used to retain the full HTTP response. */
   val sdkHttpResponse: HttpResponse? = null,
 
-  /**  */
+  /**
+   * A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted,
+   * there are no subsequent pages.
+   */
   val nextPageToken: String? = null,
 
   /** List of cached contents. */

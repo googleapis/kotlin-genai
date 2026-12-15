@@ -30,15 +30,20 @@ data class Candidate(
   /** Source attribution of the generated content. */
   val citationMetadata: CitationMetadata? = null,
 
-  /** Describes the reason the model stopped generating tokens. */
+  /**
+   * Output only. Describes the reason the model stopped generating tokens in more detail. This
+   * field is returned only when `finish_reason` is set.
+   */
   val finishMessage: String? = null,
 
-  /** Number of tokens for this candidate. */
+  /**
+   * Output only. Token count for this candidate. This field is not supported in Gemini platform.
+   */
   val tokenCount: Int? = null,
 
   /**
-   * The reason why the model stopped generating tokens. If empty, the model has not stopped
-   * generating the tokens.
+   * Output only. The reason why the model stopped generating tokens. If empty, the model has not
+   * stopped generating.
    */
   val finishReason: FinishReason? = null,
 

@@ -20,7 +20,10 @@ package com.google.genai.kotlin.types
 
 import kotlinx.serialization.Serializable
 
-/** TunedModelCheckpoint for the Tuned Model of a Tuning Job. */
+/**
+ * TunedModelCheckpoint for the Tuned Model of a Tuning Job. This data type is not supported in
+ * Gemini API.
+ */
 @Serializable
 data class TunedModelCheckpoint(
 

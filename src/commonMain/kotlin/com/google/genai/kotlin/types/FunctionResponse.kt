@@ -37,7 +37,7 @@ data class FunctionResponse(
    * return empty `response` with `will_continue=False` to signal that the function call is
    * finished. This may still trigger the model generation. To avoid triggering the generation and
    * finish the function call, additionally set `scheduling` to `SILENT`. This field is not
-   * supported in Vertex AI.
+   * supported in Gemini platform.
    */
   val willContinue: Boolean? = null,
 

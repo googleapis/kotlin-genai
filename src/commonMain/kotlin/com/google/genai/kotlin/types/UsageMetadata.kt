@@ -75,6 +75,6 @@ data class UsageMetadata(
   /** Output only. The traffic type for this request. This field is not supported in Gemini API. */
   val trafficType: TrafficType? = null,
 
-  /** Output only. Service tier of the request. This field is not supported in Vertex AI. */
+  /** Output only. Service tier of the request. This field is not supported in Gemini platform. */
   val serviceTier: ServiceTier? = null,
 )

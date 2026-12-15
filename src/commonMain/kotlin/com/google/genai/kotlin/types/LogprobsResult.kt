@@ -43,6 +43,6 @@ data class LogprobsResult(
    */
   val topCandidates: List<LogprobsResultTopCandidates>? = null,
 
-  /** Sum of log probabilities for all tokens. This field is not supported in Vertex AI. */
+  /** Sum of log probabilities for all tokens. This field is not supported in Gemini platform. */
   val logProbabilitySum: Double? = null,
 )

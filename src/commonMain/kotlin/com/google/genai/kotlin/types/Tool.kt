@@ -39,7 +39,7 @@ data class Tool(
 
   /**
    * Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval corpora.
-   * This field is not supported in Vertex AI.
+   * This field is not supported in Gemini platform.
    */
   val fileSearch: FileSearch? = null,
 
@@ -85,7 +85,7 @@ data class Tool(
   /** Optional. Tool to support URL context retrieval. */
   val urlContext: UrlContext? = null,
 
-  /** Optional. MCP Servers to connect to. This field is not supported in Vertex AI. */
+  /** Optional. MCP Servers to connect to. This field is not supported in Gemini platform. */
   val mcpServers: List<McpServer>? = null,
 
   /**

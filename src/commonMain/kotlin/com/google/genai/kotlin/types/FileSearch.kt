@@ -22,8 +22,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * The FileSearch tool that retrieves knowledge from Semantic Retrieval corpora. Files are imported
- * to Semantic Retrieval corpora using the ImportFile API. This data type is not supported in Vertex
- * AI.
+ * to Semantic Retrieval corpora using the ImportFile API. This data type is not supported in Gemini
+ * platform.
  */
 @Serializable
 data class FileSearch(

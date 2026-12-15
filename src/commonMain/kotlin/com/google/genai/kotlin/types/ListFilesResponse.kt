@@ -29,11 +29,11 @@ data class ListFilesResponse(
 
   /**
    * A token that can be sent as a `page_token` into a subsequent `ListFiles` call. This field is
-   * not supported in Vertex AI.
+   * not supported in Gemini platform.
    */
   val nextPageToken: String? = null,
 
-  /** The list of `File`s. This field is not supported in Vertex AI. */
+  /** The list of `File`s. This field is not supported in Gemini platform. */
   val files: List<File>? = null,
 
   /** The files. This field is not supported in Gemini API. */

@@ -41,7 +41,7 @@ data class GoogleSearch(
 
   /**
    * Optional. Filter search results to a specific time range. If customers set a start time, they
-   * must set an end time (and vice versa). This field is not supported in Vertex AI.
+   * must set an end time (and vice versa). This field is not supported in Gemini platform.
    */
   val timeRangeFilter: Interval? = null,
 )

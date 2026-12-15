@@ -21,11 +21,9 @@ package com.google.genai.kotlin.types
 import kotlinx.serialization.Serializable
 
 /**
- * Metadata describes the input spreadsheet content.
- *
- * Set this in `Part.spreadsheet_metadata` or `FunctionResponsePart.spreadsheet_metadata` when
- * `inline_data` or `file_data` contains a spreadsheet to configure static spreadsheet
- * preprocessing.
+ * Metadata describes the input spreadsheet content. Set this in `Part.spreadsheet_metadata` or
+ * `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data` contains a
+ * spreadsheet to configure static spreadsheet preprocessing.
  */
 @Serializable
 data class SpreadsheetMetadata(
@@ -43,8 +41,8 @@ data class SpreadsheetMetadata(
   val sheetIndex: Int? = null,
 
   /**
-   * Content layers to return. If empty, defaults to [DATA, FORMULAS] when SpreadsheetMetadata is
-   * set.
+   * Optional. Content layers to return. If empty, defaults to [DATA, FORMULAS] when
+   * SpreadsheetMetadata is set.
    */
   val contentLayers: List<SpreadsheetMetadataContentLayer>? = null,
 )

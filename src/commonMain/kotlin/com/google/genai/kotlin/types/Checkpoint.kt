@@ -20,7 +20,10 @@ package com.google.genai.kotlin.types
 
 import kotlinx.serialization.Serializable
 
-/** Describes the machine learning model version checkpoint. */
+/**
+ * Describes the machine learning model version checkpoint. This data type is not supported in
+ * Gemini API.
+ */
 @Serializable
 data class Checkpoint(
 

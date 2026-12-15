@@ -180,7 +180,7 @@ data class GenerationConfig(
 
   /**
    * Optional. Enables enhanced civic answers. It may not be available for all models. This field is
-   * not supported in Vertex AI.
+   * not supported in Gemini platform.
    */
   val enableEnhancedCivicAnswers: Boolean? = null,
 

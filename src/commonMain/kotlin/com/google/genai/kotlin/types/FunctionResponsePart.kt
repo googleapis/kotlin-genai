@@ -48,26 +48,26 @@ data class FunctionResponsePart(
   val mediaResolution: PartMediaResolution? = null,
 
   /**
-   * Video metadata. The metadata should only be specified while the video data is presented in
-   * inline_data or file_data.
+   * Optional. Video metadata. The metadata should only be specified while the video data is
+   * presented in inline_data or file_data.
    */
   val videoMetadata: VideoMetadata? = null,
 
   /**
-   * Document metadata. The metadata should only be specified while the document data is presented
-   * in inline_data or file_data.
+   * Optional. Document metadata. The metadata should only be specified while the document data is
+   * presented in inline_data or file_data.
    */
   val documentMetadata: DocumentMetadata? = null,
 
   /**
-   * Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is
-   * presented in inline_data or file_data.
+   * Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet
+   * data is presented in inline_data or file_data.
    */
   val spreadsheetMetadata: SpreadsheetMetadata? = null,
 
   /**
-   * Audio metadata. The metadata should only be specified while the audio data is presented in
-   * inline_data or file_data.
+   * Optional. Audio metadata. The metadata should only be specified while the audio data is
+   * presented in inline_data or file_data.
    */
   val audioMetadata: AudioMetadata? = null,
 )

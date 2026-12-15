@@ -21,7 +21,7 @@ package com.google.genai.kotlin.types
 import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
-/** The stage of the underlying model. This enum is not supported in Vertex AI. */
+/** The stage of the underlying model. This enum is not supported in Gemini platform. */
 @Serializable
 @JvmInline
 value class ModelStage(val value: String) {

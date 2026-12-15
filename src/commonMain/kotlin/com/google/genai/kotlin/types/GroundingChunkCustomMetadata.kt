@@ -20,7 +20,10 @@ package com.google.genai.kotlin.types
 
 import kotlinx.serialization.Serializable
 
-/** User provided metadata about the GroundingFact. This data type is not supported in Vertex AI. */
+/**
+ * User provided metadata about the GroundingFact. This data type is not supported in Gemini
+ * platform.
+ */
 @Serializable
 data class GroundingChunkCustomMetadata(
 

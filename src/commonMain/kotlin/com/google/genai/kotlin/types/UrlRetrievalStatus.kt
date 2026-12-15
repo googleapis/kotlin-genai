@@ -40,13 +40,13 @@ value class UrlRetrievalStatus(val value: String) {
 
     /**
      * Url retrieval is failed because the content is behind paywall. This enum value is not
-     * supported in Vertex AI.
+     * supported in Gemini platform.
      */
     val URL_RETRIEVAL_STATUS_PAYWALL = UrlRetrievalStatus("URL_RETRIEVAL_STATUS_PAYWALL")
 
     /**
      * Url retrieval is failed because the content is unsafe. This enum value is not supported in
-     * Vertex AI.
+     * Gemini platform.
      */
     val URL_RETRIEVAL_STATUS_UNSAFE = UrlRetrievalStatus("URL_RETRIEVAL_STATUS_UNSAFE")
   }

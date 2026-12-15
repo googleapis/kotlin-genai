@@ -99,7 +99,7 @@ data class Part(
    * Custom metadata associated with the Part. Agents using genai.Part as content representation may
    * need to keep track of the additional information. For example it can be name of a file/source
    * from which the Part originates or a way to multiplex multiple Part streams. This field is not
-   * supported in Vertex AI.
+   * supported in Gemini platform.
    */
   val partMetadata: Map<String, JsonElement>? = null,
 
@@ -114,26 +114,26 @@ data class Part(
   val mediaProcessing: MediaProcessing? = null,
 
   /**
-   * Extra metadata associated with the part for speech synthesis, such as speaker and style. Only
-   * valid when `Part.data` is set to `text`.
+   * Optional. Turn-level metadata for speech generation, such as speaker and style. May be set
+   * alongside `text` to attach speaker and style information to a text part.
    */
   val speechMetadata: SpeechMetadata? = null,
 
   /**
-   * Document metadata. The metadata should only be specified while the document data is presented
-   * in inline_data or file_data.
+   * Optional. Document metadata. The metadata should only be specified while the document data is
+   * presented in inline_data or file_data.
    */
   val documentMetadata: DocumentMetadata? = null,
 
   /**
-   * Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is
-   * presented in inline_data or file_data.
+   * Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet
+   * data is presented in inline_data or file_data.
    */
   val spreadsheetMetadata: SpreadsheetMetadata? = null,
 
   /**
-   * Audio metadata. The metadata should only be specified while the audio data is presented in
-   * inline_data or file_data.
+   * Optional. Audio metadata. The metadata should only be specified while the audio data is
+   * presented in inline_data or file_data.
    */
   val audioMetadata: AudioMetadata? = null,
 

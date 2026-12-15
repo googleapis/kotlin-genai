@@ -27,6 +27,6 @@ data class RegisterFilesResponse(
   /** Used to retain the full HTTP response. */
   val sdkHttpResponse: HttpResponse? = null,
 
-  /** The registered files. */
+  /** The registered files to be used when calling GenerateContent. */
   val files: List<File>? = null,
 )

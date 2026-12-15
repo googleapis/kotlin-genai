@@ -22,10 +22,9 @@ import kotlin.time.Duration
 import kotlinx.serialization.Serializable
 
 /**
- * Metadata describes the input audio content.
- *
- * Set this in `Part.audio_metadata` or `FunctionResponsePart.audio_metadata` when `inline_data` or
- * `file_data` contains audio to configure static audio preprocessing.
+ * Metadata describes the input audio content. Set this in `Part.audio_metadata` or
+ * `FunctionResponsePart.audio_metadata` when `inline_data` or `file_data` contains audio to
+ * configure static audio preprocessing.
  */
 @Serializable
 data class AudioMetadata(

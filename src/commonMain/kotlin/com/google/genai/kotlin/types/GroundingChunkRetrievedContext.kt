@@ -52,26 +52,26 @@ data class GroundingChunkRetrievedContext(
 
   /**
    * Optional. User-provided metadata about the retrieved context. This field is not supported in
-   * Vertex AI.
+   * Gemini platform.
    */
   val customMetadata: List<GroundingChunkCustomMetadata>? = null,
 
   /**
    * Optional. Name of the `FileSearchStore` containing the document. Example:
-   * `fileSearchStores/123`. This field is not supported in Vertex AI.
+   * `fileSearchStores/123`. This field is not supported in Gemini platform.
    */
   val fileSearchStore: String? = null,
 
   /**
    * Optional. Page number of the retrieved context, if applicable. This field is not supported in
-   * Vertex AI.
+   * Gemini platform.
    */
   val pageNumber: Int? = null,
 
   /**
    * Optional. The media blob resource name for multimodal file search results. Format:
-   * fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Vertex
-   * AI.
+   * fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Gemini
+   * platform.
    */
   val mediaId: String? = null,
 )

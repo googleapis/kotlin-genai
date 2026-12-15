@@ -23,7 +23,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * A transport that can stream HTTP requests and responses. This data type is not supported in
- * Vertex AI.
+ * Gemini platform.
  */
 @Serializable
 data class StreamableHttpTransport(
