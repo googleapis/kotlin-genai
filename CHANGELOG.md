@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.7.0](https://github.com/googleapis/kotlin-genai/compare/v2.6.0...v2.7.0) (2026-12-16)
+
+
+### Features
+
+* add MediaProcessing.AUTO enum value for video processing ([49c0269](https://github.com/googleapis/kotlin-genai/commit/49c0269cc00b3b36bffaee26d257cfc9b5f7ea3a))
+
+
+### Bug Fixes
+
+* validate URL path parameters in template formatting, Files, and downloadMedia ([d449764](https://github.com/googleapis/kotlin-genai/commit/d4497647c91b60d14bf204e3feadc986c46d15b7))
+
+
+### Documentation
+
+* refresh discovery docstrings and Gemini platform support notes ([309aff1](https://github.com/googleapis/kotlin-genai/commit/309aff1a0fdefdc713cb255b3fccdfd210406cfb))
+* update discovery doc ([6c24af1](https://github.com/googleapis/kotlin-genai/commit/6c24af1285c45eb89003f33316583492116e0201))
+
 ## [2.6.0](https://github.com/googleapis/kotlin-genai/compare/v2.5.0...v2.6.0) (2026-12-09)
 
 
