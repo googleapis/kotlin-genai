@@ -20,11 +20,7 @@ package com.google.genai.kotlin.types
 
 import kotlinx.serialization.Serializable
 
-/**
- * Request-level prefix caching controls.
- *
- * This data type is not supported in Gemini platform.
- */
+/** Request-level prefix caching controls. This data type is not supported in Gemini platform. */
 @Serializable
 data class RequestCacheControl(
 

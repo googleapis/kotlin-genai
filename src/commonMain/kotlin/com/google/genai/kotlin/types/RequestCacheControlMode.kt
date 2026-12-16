@@ -22,10 +22,8 @@ import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
 /**
- * Request-level prefix caching mode.
- *
- * Omitting `cache_control` applies the project or platform default. This enum is not supported in
- * Gemini platform.
+ * Request-level prefix caching mode. Omitting `cache_control` applies the project or platform
+ * default. This enum is not supported in Gemini platform.
  */
 @Serializable
 @JvmInline
