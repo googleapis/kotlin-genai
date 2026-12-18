@@ -26,8 +26,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonUnquotedLiteral
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 
 class CommonTest {
@@ -519,5 +524,213 @@ class CommonTest {
     assertEquals("v2", request["model"])
     assertFalse(data.containsKey("content"))
     assertFalse(data.containsKey("model"))
+  }
+
+  private fun assertSameTypeAndValue(label: String, expected: Any?, actual: Any?) {
+    assertEquals(expected?.let { it::class }, actual?.let { it::class }, "type mismatch for $label")
+    if (expected is Double && actual is Double) {
+      if (expected.isNaN()) {
+        assertTrue(actual.isNaN(), "expected NaN for $label")
+      } else {
+        assertEquals(expected.toRawBits(), actual.toRawBits(), "bits mismatch for $label")
+      }
+    } else {
+      assertEquals(expected, actual, "value mismatch for $label")
+    }
+  }
+
+  @Test
+  fun testJsonStringToMap_numberFormatResultTypes() {
+    val parsed =
+      Common.jsonStringToMap(
+        """{
+          "zero": 0,
+          "negZero": -0,
+          "intMin": ${Int.MIN_VALUE},
+          "intMax": ${Int.MAX_VALUE},
+          "aboveIntMax": ${Int.MAX_VALUE.toLong() + 1L},
+          "belowIntMin": ${Int.MIN_VALUE.toLong() - 1L},
+          "longMin": ${Long.MIN_VALUE},
+          "longMax": ${Long.MAX_VALUE},
+          "zeroDot": 0.0,
+          "negZeroDot": -0.0,
+          "smallFloat": 0.2,
+          "negFloat": -0.0123456789,
+          "pi": 3.141592653589793,
+          "wholeDot": 1.0,
+          "dotExpPos": 1.5e2,
+          "dotExpNeg": 1.5e-5,
+          "dotExpZero": 1.0E+0,
+          "largeDot": 12345678901234567890.5,
+          "dotOverflow": 1.0e309,
+          "negDotOverflow": -1.0e309,
+          "dotUnderflow": 1.0e-400,
+          "expInt": 1e5,
+          "expLong": 1e12,
+          "expFrac": 1e-5,
+          "expOverflow": 1e309,
+          "nan": NaN,
+          "inf": Infinity,
+          "negInf": -Infinity,
+          "strInt": "42",
+          "strFloat": "3.14"
+        }"""
+      )
+
+    assertSameTypeAndValue("zero", 0, parsed["zero"])
+    assertSameTypeAndValue("negZero", 0, parsed["negZero"])
+    assertSameTypeAndValue("intMin", Int.MIN_VALUE, parsed["intMin"])
+    assertSameTypeAndValue("intMax", Int.MAX_VALUE, parsed["intMax"])
+    assertSameTypeAndValue("aboveIntMax", Int.MAX_VALUE.toLong() + 1L, parsed["aboveIntMax"])
+    assertSameTypeAndValue("belowIntMin", Int.MIN_VALUE.toLong() - 1L, parsed["belowIntMin"])
+    assertSameTypeAndValue("longMin", Long.MIN_VALUE, parsed["longMin"])
+    assertSameTypeAndValue("longMax", Long.MAX_VALUE, parsed["longMax"])
+    assertSameTypeAndValue("zeroDot", 0.0, parsed["zeroDot"])
+    assertSameTypeAndValue("negZeroDot", -0.0, parsed["negZeroDot"])
+    assertSameTypeAndValue("smallFloat", 0.2, parsed["smallFloat"])
+    assertSameTypeAndValue("negFloat", -0.0123456789, parsed["negFloat"])
+    assertSameTypeAndValue("pi", 3.141592653589793, parsed["pi"])
+    assertSameTypeAndValue("wholeDot", 1.0, parsed["wholeDot"])
+    assertSameTypeAndValue("dotExpPos", 150.0, parsed["dotExpPos"])
+    assertSameTypeAndValue("dotExpNeg", 1.5e-5, parsed["dotExpNeg"])
+    assertSameTypeAndValue("dotExpZero", 1.0, parsed["dotExpZero"])
+    assertSameTypeAndValue("largeDot", 12345678901234567890.5, parsed["largeDot"])
+    assertSameTypeAndValue("dotOverflow", Double.POSITIVE_INFINITY, parsed["dotOverflow"])
+    assertSameTypeAndValue("negDotOverflow", Double.NEGATIVE_INFINITY, parsed["negDotOverflow"])
+    assertSameTypeAndValue("dotUnderflow", 0.0, parsed["dotUnderflow"])
+    assertSameTypeAndValue("expInt", 100000, parsed["expInt"])
+    assertSameTypeAndValue("expLong", 1_000_000_000_000L, parsed["expLong"])
+    assertSameTypeAndValue("expFrac", 1e-5, parsed["expFrac"])
+    assertSameTypeAndValue("expOverflow", Double.POSITIVE_INFINITY, parsed["expOverflow"])
+    assertSameTypeAndValue("nan", Double.NaN, parsed["nan"])
+    assertSameTypeAndValue("inf", Double.POSITIVE_INFINITY, parsed["inf"])
+    assertSameTypeAndValue("negInf", Double.NEGATIVE_INFINITY, parsed["negInf"])
+    assertSameTypeAndValue("strInt", "42", parsed["strInt"])
+    assertSameTypeAndValue("strFloat", "3.14", parsed["strFloat"])
+  }
+
+  @Test
+  fun testJsonStringToMap_emptyAndOrderedCollections() {
+    val parsed =
+      Common.jsonStringToMap("""{"emptyArr":[],"emptyObj":{},"orderedObj":{"b":1,"a":2.0}}""")
+
+    @Suppress("UNCHECKED_CAST") val emptyArr = parsed["emptyArr"] as MutableList<Any?>
+    assertEquals(emptyList<Any?>(), emptyArr)
+    emptyArr.add("mutated")
+    assertEquals(listOf<Any?>("mutated"), emptyArr)
+
+    @Suppress("UNCHECKED_CAST") val emptyObj = parsed["emptyObj"] as MutableMap<String, Any?>
+    assertEquals(emptyMap<String, Any?>(), emptyObj)
+    emptyObj["added"] = 1
+    assertEquals(1, emptyObj["added"])
+
+    @Suppress("UNCHECKED_CAST") val ordered = parsed["orderedObj"] as MutableMap<String, Any?>
+    assertEquals(listOf("b", "a"), ordered.keys.toList())
+    assertSameTypeAndValue("ordered.b", 1, ordered["b"])
+    assertSameTypeAndValue("ordered.a", 2.0, ordered["a"])
+    ordered["c"] = 3
+    assertEquals(3, ordered["c"])
+  }
+
+  @Test
+  fun testJsonStringToMap_nestedArrayElementTypesAndMutability() {
+    val parsed =
+      Common.jsonStringToMap(
+        """{"embeddings":[{"values":[0.1,-0.2,3,1e5,null,[2.5],{"k":-0.5}]}]}"""
+      )
+
+    @Suppress("UNCHECKED_CAST") val embeddings = parsed["embeddings"] as MutableList<Any?>
+    assertEquals(1, embeddings.size)
+    @Suppress("UNCHECKED_CAST") val embedding = embeddings[0] as MutableMap<String, Any?>
+    @Suppress("UNCHECKED_CAST") val values = embedding["values"] as MutableList<Any?>
+    assertEquals(7, values.size)
+
+    assertSameTypeAndValue("values[0]", 0.1, values[0])
+    assertSameTypeAndValue("values[1]", -0.2, values[1])
+    assertSameTypeAndValue("values[2]", 3, values[2])
+    assertSameTypeAndValue("values[3]", 100000, values[3])
+    assertSameTypeAndValue("values[4]", null, values[4])
+
+    @Suppress("UNCHECKED_CAST") val nestedList = values[5] as MutableList<Any?>
+    assertEquals(1, nestedList.size)
+    assertSameTypeAndValue("values[5][0]", 2.5, nestedList[0])
+
+    @Suppress("UNCHECKED_CAST") val nestedMap = values[6] as MutableMap<String, Any?>
+    assertSameTypeAndValue("values[6].k", -0.5, nestedMap["k"])
+
+    values.add(4)
+    assertEquals(8, values.size)
+    assertSameTypeAndValue("values[7]", 4, values[7])
+    nestedList.add(3.5)
+    assertEquals(2, nestedList.size)
+    nestedMap["extra"] = "ok"
+    assertEquals("ok", nestedMap["extra"])
+    embedding["added"] = true
+    assertEquals(true, embedding["added"])
+    embeddings.add(mutableMapOf("values" to mutableListOf<Any?>()))
+    assertEquals(2, embeddings.size)
+  }
+
+  @Test
+  fun testHasLeadingDecimal() {
+    val fastPathTokens = listOf("0.5", "-0.5", "1.", ".5", "-.5", ".")
+    for (token in fastPathTokens) {
+      assertTrue(Common.hasLeadingDecimal(token), "expected fast path for '$token'")
+    }
+
+    val fallbackTokens =
+      listOf("", "-", "1", "1e5", "10e-1", "+1.5", " 1.5", "0x1.8p1", "1,2.3", "NaN", "true")
+    for (token in fallbackTokens) {
+      assertFalse(Common.hasLeadingDecimal(token), "expected fallback for '$token'")
+    }
+  }
+
+  @Test
+  fun testDataClassToMap_unquotedDecimalEdgeCasesMatchFallback() {
+    val tokens =
+      listOf(
+        "1.",
+        ".5",
+        "1.5e3",
+        "1.0f",
+        "1.0d",
+        "0x1.8p1",
+        "1.2.3",
+        "-.5",
+        "+1.5",
+        "1.5 ",
+        "1.0E400",
+        "1,2.3",
+        "1 2.3",
+        "1}2.3",
+        "1e2,3.4",
+        ".",
+        "-.",
+        "-1.",
+        "1.e5",
+        "1.5e",
+        "1.5,2",
+        "1.5}",
+        "1e5",
+        "10e-1",
+        "1e-5",
+        "${Int.MAX_VALUE.toLong() + 1L}",
+        "${Int.MIN_VALUE.toLong() - 1L}",
+        "${Long.MAX_VALUE}",
+        "99999999999999999999999",
+        "NaN",
+        "Infinity",
+      )
+    for (raw in tokens) {
+      @Suppress("OPT_IN_USAGE") val literal = JsonUnquotedLiteral(raw)
+      val expected: Any =
+        literal.booleanOrNull
+          ?: literal.intOrNull
+          ?: literal.longOrNull
+          ?: literal.doubleOrNull
+          ?: literal.content
+      val actual = Common.dataClassToMap(mapOf("v" to literal))["v"]
+      assertSameTypeAndValue("unquoted($raw)", expected, actual)
+    }
   }
 }
