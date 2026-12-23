@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.8.0](https://github.com/googleapis/kotlin-genai/compare/v2.7.0...v2.8.0) (2026-12-23)
+
+
+### Features
+
+* update discovery doc ([729996d](https://github.com/googleapis/kotlin-genai/commit/729996d6c5cfb29d5f25da322ffcb8ae8e93cdc4))
+
+
+### Performance Improvements
+
+* speed up parsing of float-heavy responses like embedContent ([3621ad1](https://github.com/googleapis/kotlin-genai/commit/3621ad1ad2a23932e8efd0eeead1a14463bbf60a))
+
 ## [2.7.0](https://github.com/googleapis/kotlin-genai/compare/v2.6.0...v2.7.0) (2026-12-16)
 
 
